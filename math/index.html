@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucy 사고력 놀이터 - 초등 1학년</title>
+<meta name="claude:search" content="초등학교 1학년 수준의 사고력 문제 앱. 수 규칙, 그림 규칙, 많고 적음, 이야기 셈, 빈칸 수, 순서 추리, 몇 번째, 다른 하나 찾기, 수수께끼 문제를 풀고, 정답이든 오답이든 풀이를 단계별로 음성으로 자세히 들려준다. 난이도 3단계, 별과 스티커 보상, 유형별 정답률, Claude가 만드는 새 문제 기능이 있다. 사고력 수학 문제집 앱과 비슷하다.">
+<style>
+:root{--bg:#f2f8ff;--card:#fff;--ink:#27304a;--mute:#6d7691;--line:#dbe5f5;--pri:#4f8cff;--pri-ink:#fff;--acc:#ff8a3d;--ok:#2fa37a;--bad:#e5484d;--soft:#e9f1ff}
+@media (prefers-color-scheme:dark){:root{--bg:#171c2b;--card:#212840;--ink:#eef2ff;--mute:#a3acc7;--line:#35405f;--pri:#6fa1ff;--pri-ink:#0d1a38;--acc:#ffa05c;--ok:#4cc79b;--bad:#ff6b70;--soft:#2a3454}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 80px}
+header{text-align:center;padding:6px 0 10px}
+header h1{margin:0;font-size:24px}header h1 span{color:var(--pri)}
+header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.stats{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.stats span{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:2px 12px;font-weight:700;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.btn{font:inherit;font-weight:800;border:0;border-radius:14px;padding:0 20px;min-height:52px;cursor:pointer;background:var(--pri);color:var(--pri-ink)}
+.btn.ghost{background:var(--soft);color:var(--ink)}.btn.sm{min-height:40px;padding:0 14px;font-size:15px;border-radius:12px}
+.btn.on{background:var(--acc);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.prog{color:var(--mute);font-size:13px;font-weight:700}
+.tag{display:inline-block;background:var(--soft);color:var(--pri);font-weight:800;font-size:13px;padding:2px 10px;border-radius:20px}
+.vis{font-size:38px;line-height:1.5;white-space:pre-wrap;text-align:center;margin:10px 0;letter-spacing:2px;word-break:keep-all}
+.vis.num{font-size:42px;font-weight:800;letter-spacing:6px}
+.q{font-size:21px;font-weight:800;margin:8px 0 12px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{font:inherit;font-size:22px;font-weight:800;padding:14px 8px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:64px}
+.opt.emo{font-size:38px}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 20%,var(--bg))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--bg))}
+.fb{font-size:20px;font-weight:800;margin:14px 0 4px}.fb.good{color:var(--ok)}.fb.bad{color:var(--bad)}
+.steps{margin:8px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;padding:10px 12px 10px 44px;margin:6px 0;background:var(--bg);border-radius:12px;position:relative;font-size:17px;transition:background .2s}
+.steps li::before{content:counter(s);position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--pri);color:var(--pri-ink);font-weight:800;font-size:14px;text-align:center;line-height:24px}
+.steps li.now{background:color-mix(in srgb,var(--acc) 30%,var(--bg));outline:2px solid var(--acc)}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--pri)}
+.lv button{flex:1}
+.hint{color:var(--mute);font-size:14px}
+.big{font-size:36px;font-weight:900;text-align:center;margin:6px 0}
+.tb{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:14px}.tb b{width:92px;flex:none}.tb .bar{flex:1;margin:0}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:24px;font-weight:700;z-index:20}
+[hidden]{display:none!important}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>🧩 <span>Lucy</span> 사고력 놀이터</h1>
+    <p>초등 1학년 · 풀고 나면 선생님처럼 풀이를 말로 알려줘요</p>
+    <div class="stats"><span id="sStar">⭐ 0</span><span id="sSolved">✅ 0문제</span><span id="sAcc">🎯 -</span></div>
+  </header>
+  <div id="box"></div>
+</div>
+<div id="toast" hidden></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="gyuri-think-v1";
+var store=load(),tts=null,sample=null,round=null,level=2,speaking=false,curLines=[];
+var NAMES={t:"사고력 놀이터"};
+var TYPE={pattern:"수 규칙",emoji:"그림 규칙",count:"많고 적음",story:"이야기 셈",missing:"빈칸 수",chain:"순서 추리",rank:"몇 번째",odd:"다른 하나",riddle:"수수께끼",ai:"AI 문제"};
+var EMO={"🍎":"사과","🍌":"바나나","🍇":"포도","🍓":"딸기","🐶":"강아지","🐱":"고양이","🐰":"토끼","🐸":"개구리","⭐":"별","🌙":"달","🔴":"빨간 동그라미","🔵":"파란 동그라미","🟢":"초록 동그라미","🟡":"노란 동그라미","🍪":"쿠키","🎈":"풍선","✏️":"연필","🟠":"주황 동그라미","🟣":"보라 동그라미"};
+var POOL=["🍎","🍌","🍇","🍓","🐶","🐱","🐰","🐸","⭐","🌙","🔴","🔵","🟢","🟡"];
+
+function load(){var s;try{s=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){s={}}if(!s||typeof s!=="object")s={};s.stars=s.stars||0;s.solved=s.solved||0;s.right=s.right||0;s.types=s.types||{};s.auto=s.auto!==false;s.rate=s.rate||0.95;return s}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function h(tag,props){var e=document.createElement(tag);props=props||{};for(var k in props){if(k==="class")e.className=props[k];else if(k==="text")e.textContent=props[k];else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),props[k]);else e.setAttribute(k,props[k])}
+  for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null)continue;e.appendChild(typeof c==="string"?document.createTextNode(c):c)}return e}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+var toastT;function toast(t){var e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){e.hidden=true},2400)}
+function hdr(){$("sStar").textContent="⭐ "+store.stars;$("sSolved").textContent="✅ "+store.solved+"문제";$("sAcc").textContent="🎯 "+(store.solved?Math.round(store.right/store.solved*100)+"%":"-")}
+function nm(e){return EMO[e]||e}
+function jong(w){var c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0}
+function topic(w){return w+(jong(w)?"은":"는")}
+function numOpts(c){var s={},o=[c],d=shuffle([-3,-2,-1,1,2,3,4]);for(var i=0;i<d.length&&o.length<4;i++){var v=c+d[i];if(v>=0&&!s[v]){s[v]=1;o.push(v)}}o=shuffle(o);return{opts:o.map(String),ans:o.indexOf(c)}}
+
+/* ---------- 문제 만들기 ---------- */
+function gPattern(L){
+  var kind=(L===3&&Math.random()<0.5)?"alt":(L>1&&Math.random()<0.35?"down":"up"),seq=[],d,a,b,i;
+  if(kind==="alt"){a=pick([1,2]);b=a===1?2:1;if(Math.random()<.5){i=a;a=b;b=i}seq=[rnd(1,6)];for(i=1;i<6;i++)seq.push(seq[i-1]+(i%2?a:b))}
+  else if(kind==="up"){d=L===1?pick([1,2]):pick([2,3,4,5,10]);seq=[rnd(1,L===1?5:10)];for(i=1;i<5;i++)seq.push(seq[i-1]+d)}
+  else{d=pick([1,2,3]);seq=[rnd(14,22)];for(i=1;i<5;i++)seq.push(seq[i-1]-d)}
+  var bl=kind==="alt"||L===1?seq.length-1:pick([3,4]),y=seq[bl],shown=seq.map(function(v,j){return j===bl?"□":v}),rd=seq.map(function(v,j){return j===bl?"빈칸":v}).join(", ");
+  var st=["수를 차례로 읽어요. "+rd+".",""],o=numOpts(y),prev=seq[bl-1],after=seq[bl+1];
+  if(kind==="alt"){st[1]=seq[0]+"에서 "+seq[1]+"로 "+(seq[1]-seq[0])+"만큼 늘었고, "+seq[1]+"에서 "+seq[2]+"로는 "+(seq[2]-seq[1])+"만큼 늘었어요. 이렇게 "+(seq[1]-seq[0])+"과 "+(seq[2]-seq[1])+"씩 번갈아 늘어나는 규칙이에요.";
+    st.push("방금 전에는 "+(seq[bl-1]-seq[bl-2])+"만큼 늘었으니, 이번에는 "+(y-prev)+"만큼 늘어날 차례예요.")}
+  else{var u=kind==="up";st[1]=seq[0]+"에서 "+seq[1]+"로 갈 때 "+d+"만큼 "+(u?"늘었어요":"줄었어요")+". "+seq[1]+"에서 "+seq[2]+"로 갈 때도 "+d+"만큼 "+(u?"늘었어요":"줄었어요")+". 그래서 "+d+"씩 "+(u?"커지는":"작아지는")+" 규칙이에요.";
+    st.push("빈칸 바로 앞의 수는 "+prev+"이에요. "+prev+"에서 "+d+"을 "+(u?"더하면":"빼면")+" "+y+"이에요."+(after!=null?" 뒤에 있는 "+after+"과도 규칙이 맞는지 확인해요. "+y+"에서 "+d+"을 "+(u?"더하면":"빼면")+" "+after+"이에요.":""))}
+  st.push("정답은 "+y+"이에요.");
+  return{type:"pattern",q:"규칙을 찾아 □에 알맞은 수를 골라요.",vis:shown.join("  ,  "),visNum:1,read:"수를 순서대로 읽어 줄게요. "+rd+". 규칙을 찾아 빈칸에 알맞은 수를 골라요.",opts:o.opts,ans:o.ans,hint:"앞의 수와 뒤의 수가 얼마나 달라지는지 비교해 보세요.",steps:st}}
+function gEmoji(L){
+  var p=shuffle(POOL),x=p[0],y=p[1],z=p[2],unit=L===1?[x,y]:L===2?pick([[x,x,y],[x,y,z]]):pick([[x,y,y,z],[x,y,x,z],[x,x,y,y]]),n=unit.length*2+1,seq=[],i;
+  for(i=0;i<n;i++)seq.push(unit[i%unit.length]);var ai=n%unit.length,ans=unit[ai],last=(n-1)%unit.length,names=seq.map(nm).join(", ");
+  var opts=[ans],rest=shuffle(POOL.filter(function(e){return e!==ans}));i=0;while(opts.length<4)opts.push(rest[i++]);opts=shuffle(opts);
+  return{type:"emoji",q:"규칙을 찾아 ?에 들어갈 그림을 골라요.",vis:seq.join(" ")+" ❓",read:"그림을 차례로 말해 줄게요. "+names+", 그리고 물음표. 물음표에 들어갈 그림을 골라요.",opts:opts,ans:opts.indexOf(ans),emo:1,hint:"똑같은 순서로 되풀이되는 묶음을 찾아보세요.",
+    steps:["그림을 처음부터 차례로 말해 볼게요. "+names+".","같은 순서가 계속 되풀이돼요. 되풀이되는 묶음은 "+unit.map(nm).join(", ")+"이에요.","마지막으로 나온 그림은 묶음의 "+(last+1)+"번째예요.","그러면 다음 차례는 "+(ai===0?"다시 처음으로 돌아가서 ":"")+"묶음의 "+(ai+1)+"번째, "+nm(ans)+"이에요.","정답은 "+nm(ans)+"이에요."]}}
+function gCount(L){
+  var p=shuffle(POOL),A=p[0],B=p[1],hi=L===1?8:L===2?11:14,a=rnd(2,hi),b=rnd(2,hi);while(b===a)b=rnd(2,hi);
+  var rowA=Array(a+1).join(A+" "),rowB=Array(b+1).join(B+" "),vis=rowA.trim()+"\n"+rowB.trim(),kind=pick(L===1?["more","total"]:["more","diff","total"]);
+  var base=function(q,rd,o,an,st,hint){return{type:"count",q:q,vis:vis,read:rd,opts:o.opts||o,ans:o.ans!=null?o.ans:an,emo:o.emo,hint:hint,steps:st}};
+  var rdv="위 줄에는 "+nm(A)+" "+a+"개, 아래 줄에는 "+nm(B)+" "+b+"개가 있어요. ";
+  if(kind==="more"){var big=a>b?A:B,opts=shuffle([A,B]);return base("어느 쪽이 더 많을까요?",rdv+"어느 쪽이 더 많을까요?",{opts:opts,ans:opts.indexOf(big),emo:1},0,["위 줄의 "+nm(A)+"는 "+a+"개예요.","아래 줄의 "+nm(B)+"는 "+b+"개예요.",Math.max(a,b)+"은 "+Math.min(a,b)+"보다 커요. 하나씩 짝을 지어 보면 남는 쪽이 더 많은 쪽이에요.","정답은 "+nm(big)+"이에요."],"하나씩 세어서 비교해 보세요.")}
+  if(kind==="diff"){var d=Math.abs(a-b),o=numOpts(d);return base("두 줄은 몇 개 차이가 날까요?",rdv+"두 줄은 몇 개 차이가 날까요?",o,0,["위 줄은 "+a+"개, 아래 줄은 "+b+"개예요.","차이를 구할 때는 큰 수에서 작은 수를 빼요.",Math.max(a,b)+" 빼기 "+Math.min(a,b)+"는 "+d+"이에요.","정답은 "+d+"이에요."],"큰 수에서 작은 수를 빼 보세요.")}
+  var t=a+b,o2=numOpts(t);return base("모두 몇 개일까요?",rdv+"모두 몇 개일까요?",o2,0,["위 줄은 "+a+"개, 아래 줄은 "+b+"개예요.","모두 합치려면 더해요.",a+" 더하기 "+b+"는 "+t+"이에요.","정답은 "+t+"개예요."],"두 줄을 합쳐 보세요.")}
+var ITEMS=[{n:"사과",o:"사과를",u:"개",uo:"개를"},{n:"연필",o:"연필을",u:"자루",uo:"자루를"},{n:"풍선",o:"풍선을",u:"개",uo:"개를"},{n:"쿠키",o:"쿠키를",u:"개",uo:"개를"},{n:"스티커",o:"스티커를",u:"장",uo:"장을"}],WHO=["민준이는","서윤이는","하준이는","지우는","도윤이는","수아는"];
+function gStory(L){
+  var it=pick(ITEMS),w=pick(WHO),a=rnd(3,L===1?7:L===2?10:12),b=rnd(1,L===1?3:5),c=rnd(1,Math.min(4,a)),op=L===1?pick(["add","sub"]):pick(["add","sub","mix"]),q,st,y,rd;
+  if(op==="add"){y=a+b;q=w+" "+it.o+" "+a+it.u+" 가지고 있어요. 친구가 "+b+it.uo+" 더 주었어요. 모두 몇 "+it.u+"일까요?";
+    st=["처음에 "+a+it.u+" 있었어요.","친구가 "+b+it.uo+" 더 주었어요. ‘더 주었다’는 말은 더하기라는 뜻이에요.",a+" 더하기 "+b+"는 "+y+"이에요.","정답은 "+y+it.u+"예요."]}
+  else if(op==="sub"){y=a-Math.min(b,a-1);var bb=Math.min(b,a-1);q=w+" "+it.o+" "+a+it.u+" 가지고 있어요. 동생에게 "+bb+it.uo+" 주었어요. 남은 "+it.n+"는 몇 "+it.u+"일까요?";
+    st=["처음에 "+a+it.u+" 있었어요.","동생에게 "+bb+it.uo+" 주었어요. ‘주었다’는 내 것이 줄어든다는 뜻이니까 빼기예요.",a+" 빼기 "+bb+"는 "+y+"이에요.","정답은 "+y+it.u+"예요."]}
+  else{y=a+b-c;q=w+" "+it.o+" "+a+it.u+" 가지고 있어요. 친구가 "+b+it.uo+" 더 주었고, 그다음 "+c+it.uo+" 먹었어요. 지금 남은 것은 몇 "+it.u+"일까요?";
+    st=["처음에 "+a+it.u+" 있었어요.","먼저 친구가 "+b+it.uo+" 더 주었으니 더해요. "+a+" 더하기 "+b+"는 "+(a+b)+"이에요.","그다음 "+c+it.uo+" 먹었으니 빼요. "+(a+b)+" 빼기 "+c+"는 "+y+"이에요.","정답은 "+y+it.u+"예요."]}
+  var o=numOpts(y);return{type:"story",q:q,vis:"",read:q,opts:o.opts,ans:o.ans,hint:"‘더’가 나오면 더하기, ‘주었다·먹었다’가 나오면 빼기예요.",steps:st}}
+function gMissing(L){
+  var c=rnd(5,L===1?10:L===2?15:20),b=rnd(1,c-1),a=c-b,swap=Math.random()<.5,o=numOpts(a),form=swap?"□ + "+b+" = "+c:b+" + □ = "+c,rf=swap?"빈칸 더하기 "+b+"은 "+c:b+" 더하기 빈칸은 "+c;
+  return{type:"missing",q:"□에 알맞은 수를 골라요.",vis:form,visNum:1,read:rf+". 빈칸에 알맞은 수는 무엇일까요?",opts:o.opts,ans:o.ans,hint:"전체에서 아는 수를 빼면 빈칸을 알 수 있어요.",
+    steps:[rf+"이에요.",c+"은 "+b+"과 어떤 수를 더한 수예요. 그래서 전체 "+c+"에서 아는 수 "+b+"을 빼면 빈칸을 찾을 수 있어요.",c+" 빼기 "+b+"는 "+a+"이에요.","확인해 볼게요. "+a+" 더하기 "+b+"는 "+c+"이 맞아요.","정답은 "+a+"이에요."]}}
+function gChain(L){
+  var an=shuffle(["토끼","거북이","달팽이","강아지","고양이","코끼리","기린","사자","곰","호랑이","원숭이"]),k=L===3?4:3,s=an.slice(0,k),at=pick([{v:"빨라요",hi:"가장 빠른",lo:"가장 느린",o:"빠른"},{v:"커요",hi:"가장 큰",lo:"가장 작은",o:"큰"},{v:"무거워요",hi:"가장 무거운",lo:"가장 가벼운",o:"무거운"}]);
+  var sts=[],i;for(i=0;i<k-1;i++)sts.push(topic(s[i])+" "+s[i+1]+"보다 "+at.v+".");var shown=shuffle(sts),askHi=Math.random()<.5,ans=askHi?s[0]:s[k-1],opts=shuffle(an.slice(0,4)),q=shown.join(" ")+" "+(askHi?at.hi:at.lo)+" 동물은 누구일까요?";
+  return{type:"chain",q:q,vis:"",read:q,opts:opts,ans:opts.indexOf(ans),hint:"문장을 하나씩 이어서 순서대로 줄을 세워 보세요.",
+    steps:["문장을 하나씩 정리해요. "+sts.join(" "),at.o+" 순서대로 줄을 세우면 "+s.join(", ")+" 순서예요.",askHi?"맨 앞이 "+at.hi+" 동물이에요. 맨 앞은 "+s[0]+"이에요.":"맨 뒤가 "+at.lo+" 동물이에요. 맨 뒤는 "+s[k-1]+"이에요.","정답은 "+ans+"예요."]}}
+function gRank(L){
+  var w=pick(WHO),mx=L===1?3:L===2?5:7,l=rnd(2,mx),r=rnd(2,mx),y=l+r-1,o=numOpts(y),q=w+" 줄을 서 있어요. 왼쪽에서 "+l+"번째, 오른쪽에서 "+r+"번째예요. 줄을 선 사람은 모두 몇 명일까요?";
+  return{type:"rank",q:q,vis:"",read:q,opts:o.opts.map(function(v){return v+"명"}),ans:o.ans,hint:"자기 자신을 두 번 세지 않게 조심하세요.",
+    steps:["왼쪽에서 "+l+"번째이면 앞에 "+(l-1)+"명이 있어요.","오른쪽에서 "+r+"번째이면 뒤에 "+(r-1)+"명이 있어요.","앞 "+(l-1)+"명, 나 1명, 뒤 "+(r-1)+"명을 모두 더해요. "+(l-1)+" 더하기 1 더하기 "+(r-1)+"은 "+y+"이에요.","정답은 "+y+"명이에요."]}}
+function gOdd(L){
+  var pairs=L===1?[["🐶","🐱"],["🍎","🍌"],["⭐","🌙"]]:[["🔴","🟠"],["🔵","🟣"],["🟢","🟡"]],pr=pick(pairs),n=L===3?6:5,p=rnd(0,n-1),m=Math.random()<.5,seq=[],i;
+  for(i=0;i<n;i++)seq.push(i===p?pr[m?1:0]:pr[m?0:1]);var main=pr[m?0:1],odd=pr[m?1:0],ps=[p],rest=shuffle([0,1,2,3,4,5].filter(function(v){return v<n&&v!==p}));while(ps.length<4)ps.push(rest.shift());ps=shuffle(ps);
+  return{type:"odd",q:"다른 하나는 몇 번째일까요?",vis:seq.join(" "),read:"그림을 왼쪽부터 말해 줄게요. "+seq.map(nm).join(", ")+". 다른 하나는 몇 번째일까요?",opts:ps.map(function(v){return (v+1)+"번째"}),ans:ps.indexOf(p),hint:"왼쪽부터 하나씩 짚으면서 살펴보세요.",
+    steps:["왼쪽부터 하나씩 볼게요. "+seq.map(nm).join(", ")+".","대부분은 "+nm(main)+"예요.",(p+1)+"번째만 "+nm(odd)+"이라서 달라요.","정답은 "+(p+1)+"번째예요."]}}
+var RID=[
+ {L:1,q:"저는 동그랗고 빨갛고, 나무에 열려요. 아삭아삭 먹을 수 있어요. 저는 누구일까요?",o:["사과","자동차","연필","구름"],a:0,s:["힌트를 하나씩 모아 봐요. 동그랗고, 빨갛고, 나무에 열려요.","아삭아삭 먹을 수 있다고 했으니 과일이에요.","보기 중에서 나무에 열리는 빨간 과일은 사과뿐이에요.","정답은 사과예요."]},
+ {L:1,q:"다리가 네 개이고 멍멍 짖어요. 사람과 함께 살아요. 저는 누구일까요?",o:["고양이","강아지","토끼","새"],a:1,s:["‘멍멍’ 하고 짖는 동물을 생각해 봐요.","고양이는 야옹, 토끼는 소리를 거의 내지 않고, 새는 짹짹 해요.","멍멍 짖는 동물은 강아지예요.","정답은 강아지예요."]},
+ {L:1,q:"비가 올 때 펴서 쓰고, 안 쓸 때는 접어 둬요. 저는 무엇일까요?",o:["우산","가방","모자","신발"],a:0,s:["비가 올 때 쓰는 물건이에요.","펴고 접을 수 있는 물건을 찾아봐요.","보기 중에서 펴고 접는 것은 우산이에요.","정답은 우산이에요."]},
+ {L:2,q:"저는 10보다 크고 12보다 작은 수예요. 저는 몇일까요?",o:["10","11","12","13"],a:1,s:["10보다 크다는 것은 11, 12, 13처럼 10 다음에 오는 수예요.","12보다 작다는 것은 11, 10처럼 12 앞에 오는 수예요.","두 조건에 모두 맞는 수는 11뿐이에요.","정답은 11이에요."]},
+ {L:2,q:"저는 5와 7 사이에 있는 수예요. 저는 몇일까요?",o:["4","6","8","9"],a:1,s:["수를 차례로 세어 봐요. 5, 6, 7.","5와 7 사이에는 6이 있어요.","정답은 6이에요."]},
+ {L:3,q:"저는 짝수이고, 7보다 크고 10보다 작아요. 저는 몇일까요?",o:["8","9","10","7"],a:0,s:["7보다 크고 10보다 작은 수는 8과 9예요.","짝수는 둘씩 짝을 지을 수 있는 수예요. 8은 짝수이고 9는 홀수예요.","그래서 두 조건에 모두 맞는 수는 8이에요.","정답은 8이에요."]},
+ {L:3,q:"3, 6, 9처럼 3씩 커지는 수 중에서 10보다 작은 가장 큰 수는 무엇일까요?",o:["9","10","12","6"],a:0,s:["3씩 뛰어 세어 볼게요. 3, 6, 9, 12.","12는 10보다 커요. 10보다 작은 수는 3, 6, 9예요.","그중 가장 큰 수는 9예요.","정답은 9예요."]}];
+function gRiddle(L){var c=RID.filter(function(r){return r.L<=L&&r.L>=Math.max(1,L-1)}),r=pick(c.length?c:RID),op=shuffle(r.o.map(function(t,i){return{t:t,c:i===r.a}}));
+  return{type:"riddle",q:r.q,vis:"",read:r.q,opts:op.map(function(x){return x.t}),ans:op.findIndex(function(x){return x.c}),hint:"단서를 하나씩 모아서 보기와 맞춰 보세요.",steps:r.s}}
+var GENS={pattern:gPattern,emoji:gEmoji,count:gCount,story:gStory,missing:gMissing,chain:gChain,rank:gRank,odd:gOdd,riddle:gRiddle};
+function fj(s){var P={"은":"는","는":"은","을":"를","를":"을","과":"와","와":"과","이에요":"예요","예요":"이에요"};
+  s=s.replace(/(\d+)(은|는|을|를|과|와|이에요|예요)/g,function(m,n,j){var cons="013678".indexOf(n.slice(-1))>=0,isC=("은을과".indexOf(j)>=0||j==="이에요");var base=isC?j:P[j];var vow=P[base];return n+(cons?base:vow)});
+  return s.replace(/([가-힣])(이에요|예요)/g,function(m,c){return c+(((c.charCodeAt(0)-0xAC00)%28)!==0?"이에요":"예요")})}
+function makeRound(n){var keys=Object.keys(GENS),ps=[],last=null;for(var i=0;i<n;i++){var k;do{k=pick(keys)}while(k===last&&keys.length>1);last=k;var g=GENS[k](level);g.steps=g.steps.map(fj);ps.push(g)}return ps}
+
+/* ---------- 음성 ---------- */
+function stopSay(){try{if(tts)tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}speaking=false;setNow(-2)}
+function setNow(i){document.querySelectorAll(".steps li").forEach(function(li,j){li.classList.toggle("now",j===i)})}
+function say(lines,onDone){ // lines: [{t,id}]
+  stopSay();speaking=true;var rate=store.rate;
+  function fb(){var i=0;(function nx(){if(i>=lines.length||!speaking){speaking=false;setNow(-2);onDone&&onDone();return}var ln=lines[i++];setNow(ln.id==null?-2:ln.id);
+    try{var u=new SpeechSynthesisUtterance(ln.t);u.lang="ko-KR";u.rate=rate;u.onend=nx;u.onerror=nx;speechSynthesis.speak(u)}catch(e){nx()}})()}
+  if(tts){try{tts.onLine(function(o){setNow(o.id==null?-2:o.id)})}catch(e){}
+    tts.speak(lines.map(function(l,i){return{text:l.t,language:"ko",rate:rate,id:l.id==null?-1:l.id}})).then(function(){speaking=false;setNow(-2);onDone&&onDone()}).catch(function(e){if(e&&(e.code==="viewer_stopped"))return;fb()})}
+  else fb();
+}
+function optRead(p){return "보기는 "+p.opts.map(function(o,i){return (i+1)+"번 "+nm(o)}).join(", ")+"."}
+
+/* ---------- 화면 ---------- */
+function home(){
+  stopSay();round=null;var box=$("box");box.textContent="";hdr();
+  var lv=h("div",{class:"row lv"});[["1","🌱 쉬움"],["2","🌿 보통"],["3","🌳 도전"]].forEach(function(x){var b=h("button",{class:"btn ghost"+(level==x[0]?" on":""),text:x[1],onclick:function(){level=+x[0];home()}});lv.appendChild(b)});
+  box.appendChild(h("div",{class:"card"},h("div",{class:"q",text:"오늘은 어떤 문제를 풀어 볼까요?"}),lv,
+    h("div",{class:"row",style:"margin-top:14px"},h("button",{class:"btn",style:"flex:1",text:"🚀 10문제 시작",onclick:function(){start(makeRound(10),false)}})),
+    h("div",{class:"row",style:"margin-top:10px"},h("button",{class:"btn ghost sm",style:"flex:1",text:"✨ Claude가 만든 새 문제 5개",onclick:startAI})),
+    h("div",{class:"row",style:"margin-top:14px;justify-content:space-between"},
+      h("label",{class:"hint"},h("input",{type:"checkbox",id:"auto"})," 문제와 풀이를 자동으로 읽어 주기"),
+      h("button",{class:"btn ghost sm",id:"rt",text:"🐢 속도 "+store.rate.toFixed(2),onclick:function(){store.rate=store.rate>0.9?0.8:store.rate>0.8?1.1:0.95;save();$("rt").textContent="🐢 속도 "+store.rate.toFixed(2)}}))));
+  $("auto").checked=store.auto;$("auto").addEventListener("change",function(){store.auto=$("auto").checked;save()});
+  var card=h("div",{class:"card"},h("b",{text:"📊 유형별 정답률"}));var any=false;
+  Object.keys(TYPE).forEach(function(k){var t=store.types[k];if(!t)return;any=true;var tot=t.r+t.w,pc=Math.round(t.r/tot*100);card.appendChild(h("div",{class:"tb"},h("b",{text:TYPE[k]}),h("div",{class:"bar"},h("i",{style:"width:"+pc+"%"})),h("span",{text:pc+"% ("+tot+")"})))});
+  if(!any)card.appendChild(h("div",{class:"hint",text:"문제를 풀면 어떤 유형이 강한지 여기에 나타나요."}));
+  box.appendChild(card);
+  box.appendChild(h("div",{class:"hint",style:"text-align:center",text:"풀이 음성은 정답이어도, 틀려도 항상 처음부터 차근차근 알려 줘요."}));
+}
+function start(ps,ai){round={ps:ps,i:0,score:0,ai:ai};render()}
+function render(){
+  stopSay();var box=$("box");box.textContent="";var p=round.ps[round.i];if(!p){end();return}
+  var done=false,card=h("div",{class:"card"}),fb=h("div",{class:"fb"}),stepBox=h("div");
+  card.appendChild(h("div",{class:"row",style:"justify-content:space-between"},h("span",{class:"prog",text:"문제 "+(round.i+1)+" / "+round.ps.length+" · 맞힌 개수 "+round.score}),h("span",{class:"tag",text:(p.ai?"✨ ":"")+TYPE[p.type]})));
+  card.appendChild(h("div",{class:"bar"},h("i",{style:"width:"+(round.i/round.ps.length*100)+"%"})));
+  card.appendChild(h("div",{class:"q",text:p.q}));
+  if(p.vis)card.appendChild(h("div",{class:"vis"+(p.visNum?" num":""),text:p.vis}));
+  var tools=h("div",{class:"row",style:"margin:6px 0 12px"},h("button",{class:"btn ghost sm",text:"🔊 문제 듣기",onclick:function(){say([{t:p.read||p.q},{t:optRead(p)}])}}),
+    h("button",{class:"btn ghost sm",text:"💡 힌트",onclick:function(){if(p.hint){toast("💡 "+p.hint);say([{t:p.hint}])}}}),
+    h("button",{class:"btn ghost sm",text:"■ 소리 끄기",onclick:stopSay}));
+  card.appendChild(tools);
+  var og=h("div",{class:"opts"});
+  p.opts.forEach(function(o,i){var b=h("button",{class:"opt"+(p.emo?" emo":""),text:o});b.addEventListener("click",function(){if(done)return;done=true;answer(i)});og.appendChild(b)});
+  card.appendChild(og);card.appendChild(fb);card.appendChild(stepBox);box.appendChild(card);
+  function answer(i){
+    var ok=i===p.ans,bs=og.children;bs[p.ans].classList.add("good");if(!ok)bs[i].classList.add("bad");
+    store.solved++;var t=store.types[p.type]||(store.types[p.type]={r:0,w:0});
+    if(ok){round.score++;store.right++;store.stars++;t.r++;fb.className="fb good";fb.textContent="맞았어요! 🎉 (⭐+1)"}else{t.w++;fb.className="fb bad";fb.textContent="아쉬워요. 정답은 “"+nm(p.opts[p.ans])+"”이에요. 같이 풀어 봐요!"}
+    save();hdr();
+    stepBox.appendChild(h("div",{class:"sec",style:"margin-top:8px"},h("b",{text:"📝 풀이"})));
+    var ol=h("ol",{class:"steps"});p.steps.forEach(function(s){ol.appendChild(h("li",{text:s}))});stepBox.appendChild(ol);
+    stepBox.appendChild(h("div",{class:"row",style:"margin-top:12px"},h("button",{class:"btn ghost sm",text:"🔊 풀이 다시 듣기",onclick:function(){speakSteps(p,ok)}}),h("button",{class:"btn ghost sm",text:"■ 끄기",onclick:stopSay}),
+      h("button",{class:"btn",style:"margin-left:auto",text:round.i+1>=round.ps.length?"결과 보기":"다음 문제 →",onclick:function(){round.i++;render()}})));
+    if(store.auto)speakSteps(p,ok);
+  }
+  if(store.auto)say([{t:p.read||p.q},{t:optRead(p)}]);
+}
+function speakSteps(p,ok){var ls=[{t:ok?"맞았어요! 풀이를 들려줄게요.":"괜찮아요. 같이 천천히 풀어 볼까요?"}];p.steps.forEach(function(s,i){ls.push({t:s,id:i})});say(ls)}
+function end(){
+  stopSay();var box=$("box");box.textContent="";var n=round.ps.length,s=round.score;if(s===n&&n>=5){store.stars+=3;save();hdr()}
+  var wk=null,wr=2;Object.keys(store.types).forEach(function(k){var t=store.types[k],r=t.r/(t.r+t.w);if(t.r+t.w>=3&&r<wr){wr=r;wk=k}});
+  box.appendChild(h("div",{class:"card"},h("div",{class:"big",text:s===n?"🏆 만점!":s>=n*0.7?"👏 잘했어요!":"💪 한 번 더!"}),h("div",{class:"big",style:"color:var(--pri)",text:s+" / "+n}),
+    h("p",{class:"hint",style:"text-align:center",text:(s===n&&n>=5?"보너스 ⭐ 3개! ":"")+(wk&&wr<0.7?"‘"+TYPE[wk]+"’ 유형을 조금 더 연습하면 좋아요.":"정말 꾸준히 잘하고 있어요.")}),
+    h("div",{class:"row",style:"margin-top:12px"},h("button",{class:"btn",style:"flex:1",text:"다시 도전",onclick:function(){start(makeRound(10),false)}}),h("button",{class:"btn ghost",text:"처음으로",onclick:home}))));
+}
+
+/* ---------- Claude가 만드는 새 문제 ---------- */
+function startAI(){
+  if(!sample){toast("지금은 쓸 수 없어요 (Claude 연결 필요)");return}
+  var box=$("box");box.textContent="";box.appendChild(h("div",{class:"card"},h("span",{class:"spin"}),"새 문제를 만드는 중…"));
+  var lvTxt=level===1?"easy":level===2?"medium":"challenging (still for 1st grade)";
+  sample("Create 5 NEW Korean thinking-skill (사고력) problems for a Korean 1st-grade elementary student. Difficulty: "+lvTxt+". Vary the types: number patterns, picture logic, comparison, simple word problems, riddles, spatial/ordering logic. Numbers stay within 20. Each problem must have exactly ONE correct answer and be solvable and unambiguous; double-check the arithmetic and logic.\nReturn ONLY JSON: {\"problems\":[{\"q\":\"question in Korean\",\"vis\":\"optional emoji/number display or empty string\",\"read\":\"how to read the question aloud in Korean (spell out emoji by Korean name)\",\"opts\":[\"2 to 4 short options\"],\"ans\":0,\"hint\":\"short Korean hint\",\"steps\":[\"4-6 short Korean sentences that explain the solution step by step, kindly, the last one says the answer\"]}]}  (ans is the 0-based index of the correct option). Use easy words and write numbers the way they are spoken in Korean sentences.",{modelTier:"default"})
+  .then(function(r){var t=r.text||"",a=t.indexOf("{"),b=t.lastIndexOf("}"),j=JSON.parse(t.slice(a,b+1)),ps=(j.problems||[]).filter(function(p){return p&&p.q&&Array.isArray(p.opts)&&p.opts.length>=2&&p.opts.length<=4&&Number.isInteger(p.ans)&&p.ans>=0&&p.ans<p.opts.length&&Array.isArray(p.steps)&&p.steps.length}).map(function(p){return{type:"ai",ai:true,q:String(p.q),vis:String(p.vis||""),read:String(p.read||p.q),opts:p.opts.map(String),ans:p.ans,hint:String(p.hint||""),steps:p.steps.map(String),emo:p.opts.every(function(o){return o.length<=3&&/\p{Extended_Pictographic}/u.test(o)})}});
+    if(!ps.length)throw new Error("empty");toast("AI 문제는 틀릴 수 있어요. 이상하면 어른과 확인해요!");start(ps,true)})
+  .catch(function(e){home();toast(e&&e.code==="not_granted"?"Claude 사용이 허용되지 않았어요":"새 문제를 못 만들었어요. 다시 시도해 주세요")});
+}
+
+(window.claude||{use:function(){return Promise.resolve(null)}}).use("tts").then(function(t){tts=t}).catch(function(){});
+(window.claude||{use:function(){return Promise.resolve(null)}}).use("sample").then(function(s){sample=s}).catch(function(){});
+home();
+})();
+</script>
+</body>
+</html>

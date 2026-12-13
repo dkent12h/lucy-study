@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucy 역사 탐험대 - 초등 역사 퀴즈</title>
+<meta name="claude:search" content="초등학생 수준의 한국사 퀴즈 앱. 인물, 사건, 유적·유물 문제를 시대별로 골라 10문제씩 풀고, 정답 해설을 음성으로 들을 수 있다. 시대 순서 맞히기 게임, 틀린 문제를 모아 다시 푸는 오답노트, 별과 칭호, Claude가 만드는 새 문제 기능이 있다. 역사 퀴즈, 한국사 문제집 앱과 비슷하다.">
+<style>
+:root{--bg:#fbf6ea;--card:#fffdf7;--ink:#33281c;--mute:#85766a;--line:#eadfc9;--pri:#b5532c;--pri-ink:#fff;--acc:#2f7d6d;--ok:#2fa37a;--bad:#e5484d;--soft:#f5ead2}
+@media (prefers-color-scheme:dark){:root{--bg:#1e1914;--card:#2a231b;--ink:#f6eddc;--mute:#b4a690;--line:#443a2c;--pri:#e27d52;--pri-ink:#2a140a;--acc:#58b8a6;--ok:#4cc79b;--bad:#ff6b70;--soft:#3a3025}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 80px}
+header{text-align:center;padding:6px 0 10px}
+header h1{margin:0;font-size:24px}header h1 span{color:var(--pri)}
+header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.stats{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.stats span{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:2px 12px;font-weight:700;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.btn{font:inherit;font-weight:800;border:0;border-radius:14px;padding:0 20px;min-height:52px;cursor:pointer;background:var(--pri);color:var(--pri-ink)}
+.btn.ghost{background:var(--soft);color:var(--ink)}.btn.sm{min-height:40px;padding:0 14px;font-size:15px;border-radius:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chip{font:inherit;font-weight:700;font-size:15px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:5px 14px;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.lbl{font-size:13px;font-weight:800;color:var(--mute)}
+.prog{color:var(--mute);font-size:13px;font-weight:700}
+.tag{display:inline-block;background:var(--soft);color:var(--pri);font-weight:800;font-size:13px;padding:2px 10px;border-radius:20px;margin-left:4px}
+.q{font-size:21px;font-weight:800;margin:10px 0 14px}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;font-size:19px;font-weight:700;text-align:left;padding:14px 16px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 20%,var(--bg))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--bg))}
+.fb{font-size:20px;font-weight:800;margin:14px 0 4px}.fb.good{color:var(--ok)}.fb.bad{color:var(--bad)}
+.exp{background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:8px}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--pri)}
+.big{font-size:36px;font-weight:900;text-align:center;margin:6px 0}
+.hint{color:var(--mute);font-size:14px}
+.ord{display:grid;gap:10px;margin-top:10px}
+.ord button{position:relative;font:inherit;font-size:19px;font-weight:700;text-align:left;padding:14px 16px 14px 56px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:56px}
+.ord button i{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:var(--line);color:var(--ink);font-style:normal;text-align:center;line-height:32px;font-weight:900}
+.ord button.pick{border-color:var(--ok)}.ord button.pick i{background:var(--ok);color:#fff}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:24px;font-weight:700;z-index:20;max-width:90vw;text-align:center}
+[hidden]{display:none!important}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>🏯 <span>Lucy</span> 역사 탐험대</h1>
+    <p>인물 · 사건 · 유적 퀴즈로 우리 역사를 만나요</p>
+    <div class="stats"><span id="sBadge">🌱 역사 새싹</span><span id="sStar">⭐ 0</span><span id="sAcc">🎯 -</span></div>
+  </header>
+  <div id="box"></div>
+</div>
+<div id="toast" hidden></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="gyuri-history-v1",tts=null,sample=null,round=null,store=load(),selCat="전체",selEra="전체";
+var CATS=["전체","인물","사건","유적·유물"],ERAS=["전체","선사","고조선","삼국","통일신라·발해","고려","조선","근현대"];
+/* [분야, 시대, 문제, 정답, [오답 3개], 해설] */
+var BANK=[
+["인물","조선","한글(훈민정음)을 만든 왕은 누구일까요?","세종대왕",["광개토 대왕","정조","이성계"],"세종대왕은 백성이 쉽게 글을 읽고 쓸 수 있도록 한글을 만들었어요. 1443년에 만들고 1446년에 훈민정음이라는 이름으로 널리 알렸어요."],
+["인물","조선","임진왜란 때 거북선을 앞세워 바다에서 왜군을 물리친 장군은?","이순신",["을지문덕","강감찬","김유신"],"이순신 장군은 한산도 대첩 같은 바다 싸움에서 크게 이겨 나라를 지켰어요."],
+["인물","삼국","고구려의 영토를 크게 넓힌 왕은?","광개토 대왕",["세종대왕","왕건","근초고왕"],"광개토 대왕은 고구려의 땅을 만주와 한반도 북쪽까지 크게 넓혔어요."],
+["인물","고조선","우리 민족 최초의 나라 고조선을 세웠다고 전해지는 사람은?","단군왕검",["주몽","박혁거세","온조"],"단군 이야기는 고조선이 세워진 이야기를 담은 건국 신화예요."],
+["인물","고려","후삼국을 통일하고 고려를 세운 왕은?","왕건",["이성계","견훤","궁예"],"왕건은 918년에 고려를 세우고, 936년에 후삼국을 하나로 합쳤어요."],
+["인물","조선","1392년에 조선을 세운 왕은?","이성계",["왕건","세종대왕","정조"],"이성계(태조)는 조선을 세우고 한양, 지금의 서울을 도읍으로 삼았어요."],
+["인물","삼국","살수 대첩에서 수나라의 큰 군대를 물리친 고구려 장군은?","을지문덕",["강감찬","이순신","김유신"],"612년에 을지문덕 장군이 살수에서 수나라 군대를 크게 무찔렀어요."],
+["인물","고려","귀주 대첩에서 거란군을 크게 물리친 고려의 장군은?","강감찬",["을지문덕","서희","최무선"],"1019년 강감찬 장군이 귀주에서 거란의 큰 군대를 물리쳤어요."],
+["인물","고려","거란의 장수와 말로 담판을 지어 강동 6주를 얻은 고려의 외교관은?","서희",["강감찬","왕건","최영"],"서희는 싸우지 않고 말솜씨로 땅을 되찾은 외교의 달인이에요."],
+["인물","삼국","신라가 삼국을 통일하는 데 큰 공을 세운 신라의 장군은?","김유신",["을지문덕","계백","장보고"],"김유신 장군은 김춘추와 힘을 합쳐 신라가 삼국을 통일하도록 도왔어요."],
+["인물","근현대","3·1 운동 때 충남 아우내 장터에서 만세 운동을 이끈 소녀로 널리 알려진 독립운동가는?","유관순",["신사임당","허난설헌","선덕여왕"],"유관순 열사는 어린 나이에도 나라의 독립을 위해 용감하게 만세를 외쳤어요."],
+["인물","근현대","1909년 하얼빈역에서 이토 히로부미를 처단한 독립운동가는?","안중근",["김구","윤봉길","유관순"],"안중근 의사는 우리나라의 독립을 위해 목숨을 바쳐 싸웠어요."],
+["인물","근현대","자서전 ‘백범일지’를 쓰고 대한민국 임시정부를 이끈 독립운동가는?","김구",["안중근","이순신","전봉준"],"백범 김구 선생은 임시정부의 주석으로 독립운동을 이끌었어요."],
+["인물","조선","세종대왕 때 물시계 자격루를 만든 과학자는?","장영실",["정약용","김정호","허준"],"장영실은 신분이 높지 않았지만 재주가 뛰어나 세종대왕의 믿음을 받았어요."],
+["인물","조선","거중기를 설계해 수원 화성을 쌓는 데 도움을 준 학자는?","정약용",["김정호","허준","이황"],"정약용은 도르래의 원리로 무거운 돌을 쉽게 들어 올리는 거중기를 설계했어요."],
+["인물","조선","‘대동여지도’라는 큰 우리나라 지도를 만든 사람은?","김정호",["정약용","장영실","허준"],"김정호는 직접 발로 다니며 조사해 정확한 지도를 만들었어요."],
+["인물","조선","‘동의보감’이라는 의학책을 쓴 의원은?","허준",["김정호","정약용","이순신"],"허준이 쓴 동의보감은 우리 약재와 치료법을 정리한 책으로 세계기록유산이에요."],
+["인물","통일신라·발해","완도에 청해진을 세우고 바다 무역을 이끈 사람은?","장보고",["김유신","대조영","최치원"],"장보고는 청해진을 바탕으로 신라, 당, 일본을 잇는 바다 무역을 이끌었어요."],
+["인물","통일신라·발해","고구려 사람들을 이끌고 발해를 세운 사람은?","대조영",["왕건","김춘추","주몽"],"대조영은 698년에 발해를 세웠어요."],
+["인물","삼국","신라의 첫 여왕은?","선덕여왕",["진흥왕","원효","문무왕"],"선덕여왕은 신라의 첫 여왕으로, 이 시기에 첨성대와 황룡사 9층 목탑 같은 문화가 꽃피었어요."],
+["인물","고려","고려 말에 화약과 화포를 만든 사람은?","최무선",["장영실","강감찬","서희"],"최무선은 화약을 직접 만들고 화포를 개발해 왜구를 물리치는 데 큰 도움을 주었어요."],
+["인물","조선","100원짜리 동전에 그려진 인물은?","이순신",["세종대왕","이황","이이"],"100원 동전에는 이순신 장군이 그려져 있어요."],
+["인물","조선","1만 원 지폐에 그려진 인물은?","세종대왕",["이순신","이황","이성계"],"1만 원 지폐 앞면에는 한글을 만든 세종대왕이 그려져 있어요."],
+["인물","근현대","동학 농민 운동을 이끈 대표 인물은?","전봉준",["안중근","유관순","김구"],"전봉준은 1894년 농민들과 함께 부패한 관리에 맞서 일어났어요."],
+["사건","조선","임진왜란이 시작된 해는?","1592년",["1392년","1446년","1910년"],"임진년인 1592년에 일본이 쳐들어와서 임진왜란이라고 불러요."],
+["사건","근현대","3·1 운동이 일어난 해는?","1919년",["1894년","1945년","1950년"],"1919년 3월 1일에 온 국민이 태극기를 들고 대한 독립 만세를 외쳤어요."],
+["사건","근현대","우리나라가 일본에서 벗어난 광복절은 몇 월 며칠일까요?","8월 15일",["3월 1일","10월 3일","6월 6일"],"1945년 8월 15일에 우리나라는 광복을 맞이했어요."],
+["사건","조선","한글날은 몇 월 며칠일까요?","10월 9일",["10월 3일","8월 15일","3월 1일"],"훈민정음을 널리 알린 것을 기념하는 날이 10월 9일 한글날이에요."],
+["사건","고조선","개천절은 무엇을 기념하는 날일까요?","단군이 고조선을 세운 것",["한글을 만든 것","광복을 맞은 것","3·1 운동이 일어난 것"],"10월 3일 개천절은 ‘하늘이 열린 날’로, 고조선이 세워진 것을 기념해요."],
+["사건","고려","몽골의 침입 때 부처님의 힘으로 나라를 지키려고 만든 것은?","팔만대장경",["직지심체요절","훈민정음","동의보감"],"고려 사람들은 팔만대장경을 새기며 나라를 지키려는 마음을 모았어요."],
+["사건","근현대","6·25 전쟁이 일어난 해는?","1950년",["1919년","1945년","1988년"],"1950년 6월 25일에 전쟁이 시작되었어요."],
+["사건","근현대","서울 올림픽이 열린 해는?","1988년",["1950년","2002년","1945년"],"1988년 서울 올림픽은 우리나라를 세계에 널리 알린 큰 행사였어요."],
+["사건","근현대","한국과 일본이 함께 월드컵을 열고 우리나라가 4강에 오른 해는?","2002년",["1988년","1998년","2010년"],"2002년 월드컵에서 우리나라는 처음으로 4강에 올랐어요."],
+["사건","근현대","일본에 진 빚을 국민들이 돈을 모아 갚으려 한 운동은?","국채 보상 운동",["3·1 운동","새마을 운동","금 모으기 운동"],"1907년 대구에서 시작된 국채 보상 운동에는 많은 사람들이 힘을 보탰어요."],
+["사건","조선","임진왜란 때 이순신 장군이 한산도 앞바다에서 크게 이긴 싸움은?","한산도 대첩",["살수 대첩","귀주 대첩","행주 대첩"],"학이 날개를 편 모양의 학익진으로 왜군을 크게 무찔렀어요."],
+["사건","근현대","1960년 시민과 학생들이 부정 선거에 맞서 일으킨 민주주의 운동은?","4·19 혁명",["3·1 운동","6·25 전쟁","동학 농민 운동"],"4·19 혁명은 국민의 힘으로 민주주의를 지키려 한 운동이에요."],
+["사건","근현대","1980년 광주에서 시민들이 민주주의를 지키려고 일어난 운동은?","5·18 민주화 운동",["4·19 혁명","3·1 운동","동학 농민 운동"],"5·18 민주화 운동의 기록은 유네스코 세계기록유산이 되었어요."],
+["유적·유물","통일신라·발해","신라의 불교 문화를 보여 주는 경주의 절과 석굴은?","불국사와 석굴암",["해인사와 팔만대장경","경복궁과 종묘","수원 화성과 낙안읍성"],"불국사와 석굴암은 유네스코 세계유산으로 등록되었어요."],
+["유적·유물","삼국","별을 관찰하던 신라의 천문대로 알려진 경주의 건축물은?","첨성대",["다보탑","거중기","측우기"],"첨성대는 신라 선덕여왕 때 만든 것으로 전해지는 동양에서 오래된 천문대 가운데 하나예요."],
+["유적·유물","조선","정조 때 쌓은 튼튼한 성으로 거중기를 쓴 곳은?","수원 화성",["남한산성","경복궁","불국사"],"수원 화성은 정조가 쌓은 계획 도시의 성으로 유네스코 세계유산이에요."],
+["유적·유물","조선","서울에 있는 조선의 첫 번째 궁궐은?","경복궁",["창덕궁","불국사","수원 화성"],"경복궁은 1395년에 지어진 조선의 법궁이에요."],
+["유적·유물","삼국","충남 공주에 있는 백제 무령왕의 무덤은?","무령왕릉",["고인돌","첨성대","석굴암"],"무령왕릉에서는 아름다운 금제 관 장식 등 많은 유물이 나왔어요."],
+["유적·유물","선사","청동기 시대 지배자의 무덤으로, 커다란 돌로 만든 것은?","고인돌",["무령왕릉","첨성대","팔만대장경"],"강화, 고창, 화순의 고인돌 유적은 유네스코 세계유산이에요."],
+["유적·유물","고려","세계에서 가장 오래된 금속 활자 인쇄본으로 인정받은 고려의 책은?","직지심체요절",["훈민정음 해례본","동의보감","팔만대장경"],"직지심체요절은 1377년에 금속 활자로 찍은 책이에요."],
+["유적·유물","조선","조선 왕과 왕비의 신주를 모신 사당은?","종묘",["경복궁","창덕궁","광화문"],"종묘는 조선 왕실의 제사를 지내던 곳으로 유네스코 세계유산이에요."],
+["유적·유물","고려","고려 시대에 만든 아름다운 푸른빛 도자기는?","고려청자",["조선백자","토기","분청사기"],"고려청자는 은은한 비취색으로 유명해요."],
+["유적·유물","조선","‘남대문’이라고도 불리는 서울 성곽의 남쪽 문은?","숭례문",["흥인지문","돈의문","광화문"],"숭례문은 서울 한양도성의 남쪽 대문이에요."],
+["유적·유물","근현대","독도는 어느 바다에 있는 우리 땅일까요?","동해",["서해","남해","태평양"],"독도는 동해에 있는 우리나라의 아름다운 섬이에요."],
+["유적·유물","선사","주먹도끼 같은 뗀석기를 쓰던 시대는?","구석기 시대",["신석기 시대","청동기 시대","철기 시대"],"구석기 시대 사람들은 돌을 깨서 만든 뗀석기를 썼어요."],
+["유적·유물","고려","경남 합천 해인사에 보관되어 있는 것은?","팔만대장경판",["직지심체요절","훈민정음 해례본","독립문"],"해인사 장경판전과 팔만대장경판은 유네스코 세계유산이에요."]];
+var ORDER=[{n:"고조선",r:1,d:"단군왕검이 세웠다고 전해져요."},{n:"삼국 시대 (고구려·백제·신라)",r:2,d:"세 나라가 힘을 겨루던 때예요."},{n:"통일신라와 발해",r:3,d:"신라는 삼국을 통일하고 북쪽에는 발해가 있었어요."},{n:"고려",r:4,d:"왕건이 세운 나라예요."},{n:"조선",r:5,d:"이성계가 세우고 한글을 만들었어요."},{n:"대한민국",r:6,d:"광복 후 1948년에 정부가 세워졌어요."}];
+var BADGES=[[120,"👑 역사왕"],[60,"🏯 역사 박사"],[20,"🧭 역사 탐험가"],[0,"🌱 역사 새싹"]];
+
+function load(){var s;try{s=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){s={}}if(!s||typeof s!=="object")s={};s.stars=s.stars||0;s.right=s.right||0;s.total=s.total||0;s.wrong=s.wrong||{};s.auto=s.auto!==false;return s}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function h(tag,props){var e=document.createElement(tag);props=props||{};for(var k in props){if(k==="class")e.className=props[k];else if(k==="text")e.textContent=props[k];else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),props[k]);else e.setAttribute(k,props[k])}
+  for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null)continue;e.appendChild(typeof c==="string"?document.createTextNode(c):c)}return e}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+var toastT;function toast(t){var e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){e.hidden=true},3200)}
+function hdr(){var b=BADGES.filter(function(x){return store.right>=x[0]})[0][1];$("sBadge").textContent=b;$("sStar").textContent="⭐ "+store.stars;$("sAcc").textContent="🎯 "+(store.total?Math.round(store.right/store.total*100)+"%":"-")}
+function mk(a){return{cat:a[0],era:a[1],q:a[2],ans:a[3],wr:a[4],exp:a[5]}}
+function say(t){try{if(tts){tts.stop();tts.speak(t,{language:"ko",rate:0.95}).catch(function(){fb(t)})}else fb(t)}catch(e){}}
+function fb(t){try{if(window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";u.rate=0.95;speechSynthesis.speak(u)}}catch(e){}}
+function stop(){try{if(tts)tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function chips(list,cur,set){var d=h("div",{class:"chips"});list.forEach(function(x){d.appendChild(h("button",{class:"chip"+(x===cur?" on":""),text:x,onclick:function(){set(x);home()}}))});return d}
+
+function home(){
+  stop();round=null;hdr();var box=$("box");box.textContent="";
+  var pool=BANK.map(mk).filter(function(q){return(selCat==="전체"||q.cat===selCat)&&(selEra==="전체"||q.era===selEra)}),wn=Object.keys(store.wrong).length;
+  var c=h("div",{class:"card"},h("div",{class:"lbl",text:"분야"}),chips(CATS,selCat,function(x){selCat=x}),h("div",{class:"lbl",text:"시대"}),chips(ERAS,selEra,function(x){selEra=x}),
+    h("div",{class:"hint",text:"고른 조건의 문제: "+pool.length+"개"+(pool.length<4?" (조건을 넓혀 주세요)":"")}),
+    h("div",{class:"row",style:"margin-top:12px"},h("button",{class:"btn",style:"flex:1",text:"🚀 퀴즈 시작 (10문제)",onclick:function(){if(pool.length<4){toast("문제가 너무 적어요. 조건을 넓혀 주세요.");return}start(shuffle(pool).slice(0,10).map(prep))}})),
+    h("div",{class:"row",style:"margin-top:10px"},
+      h("button",{class:"btn ghost sm",style:"flex:1",text:"📕 오답노트 ("+wn+")",onclick:function(){var w=BANK.map(mk).filter(function(q){return store.wrong[q.q]});if(!w.length){toast("틀린 문제가 아직 없어요 👍");return}start(shuffle(w).slice(0,10).map(prep),true)}}),
+      h("button",{class:"btn ghost sm",style:"flex:1",text:"🧭 시대 순서 게임",onclick:orderGame}),
+      h("button",{class:"btn ghost sm",style:"flex:1",text:"✨ AI 새 문제",onclick:startAI})),
+    h("label",{class:"hint",style:"display:block;margin-top:14px"},h("input",{type:"checkbox",id:"auto"})," 정답 해설을 자동으로 읽어 주기"));
+  box.appendChild(c);$("auto").checked=store.auto;$("auto").addEventListener("change",function(){store.auto=$("auto").checked;save()});
+  var nxt=BADGES.slice().reverse().filter(function(x){return x[0]>store.right})[0];
+  box.appendChild(h("div",{class:"hint",style:"text-align:center",text:nxt?"다음 칭호 “"+nxt[1]+"”까지 정답 "+(nxt[0]-store.right)+"개!":"최고 칭호를 달성했어요! 🎉"}));
+}
+function prep(q){var o=shuffle([q.ans].concat(q.wr));return{q:q,opts:o,ai:q.ai}}
+function start(ps,wrongMode){round={ps:ps,i:0,score:0,wm:!!wrongMode};render()}
+function render(){
+  stop();var box=$("box");box.textContent="";var p=round.ps[round.i];if(!p){end();return}
+  var q=p.q,done=false,fbk=h("div",{class:"fb"}),ex=h("div"),card=h("div",{class:"card"});
+  card.appendChild(h("div",{class:"row",style:"justify-content:space-between"},h("span",{class:"prog",text:"문제 "+(round.i+1)+" / "+round.ps.length+" · 맞힌 개수 "+round.score}),h("span",{},h("span",{class:"tag",text:(p.ai?"✨ ":"")+q.cat}),h("span",{class:"tag",text:q.era}))));
+  card.appendChild(h("div",{class:"bar"},h("i",{style:"width:"+(round.i/round.ps.length*100)+"%"})));
+  card.appendChild(h("div",{class:"q",text:q.q}));
+  var og=h("div",{class:"opts"});
+  p.opts.forEach(function(o){var b=h("button",{class:"opt",text:o});b.addEventListener("click",function(){if(done)return;done=true;ans(b,o)});og.appendChild(b)});
+  card.appendChild(og);card.appendChild(fbk);card.appendChild(ex);box.appendChild(card);
+  function ans(b,o){
+    var ok=o===q.ans;og.querySelectorAll(".opt").forEach(function(x){if(x.textContent===q.ans)x.classList.add("good")});if(!ok)b.classList.add("bad");
+    store.total++;if(ok){store.right++;store.stars++;round.score++;delete store.wrong[q.q];fbk.className="fb good";fbk.textContent="정답! 🎉 (⭐+1)"}else{if(!q.ai)store.wrong[q.q]=1;fbk.className="fb bad";fbk.textContent="아쉬워요. 정답은 “"+q.ans+"”예요."}
+    save();hdr();
+    ex.appendChild(h("div",{class:"exp",text:"📖 "+q.exp}));
+    ex.appendChild(h("div",{class:"row",style:"margin-top:12px"},h("button",{class:"btn ghost sm",text:"🔊 해설 듣기",onclick:function(){say((ok?"정답이에요! ":"정답은 "+q.ans+"이에요. ")+q.exp)}}),h("button",{class:"btn ghost sm",text:"■",onclick:stop}),
+      h("button",{class:"btn",style:"margin-left:auto",text:round.i+1>=round.ps.length?"결과 보기":"다음 문제 →",onclick:function(){round.i++;render()}})));
+    if(store.auto)say((ok?"정답이에요! ":"정답은 "+q.ans+"이에요. ")+q.exp);
+  }
+}
+function end(){
+  stop();var box=$("box");box.textContent="";var n=round.ps.length,s=round.score,bonus=s===n&&n>=5;if(bonus){store.stars+=3;save();hdr()}
+  box.appendChild(h("div",{class:"card"},h("div",{class:"big",text:s===n?"🏆 만점!":s>=n*0.7?"👏 훌륭해요!":"💪 다시 도전!"}),h("div",{class:"big",style:"color:var(--pri)",text:s+" / "+n}),
+    h("p",{class:"hint",style:"text-align:center",text:(bonus?"보너스 ⭐ 3개! ":"")+"틀린 문제는 📕 오답노트에 모였어요."}),
+    h("div",{class:"row",style:"margin-top:12px"},h("button",{class:"btn ghost",text:"처음으로",onclick:home}))));
+}
+
+/* 시대 순서 게임 */
+function orderGame(){
+  stop();var box=$("box");box.textContent="";var items=shuffle(ORDER).slice(0,4),want=items.slice().sort(function(a,b){return a.r-b.r}),got=[],card=h("div",{class:"card"}),fbk=h("div",{class:"fb"});
+  card.appendChild(h("div",{class:"q",text:"🧭 먼저 있었던 시대부터 차례로 눌러 보세요"}));card.appendChild(h("div",{class:"hint",text:"가장 오래된 시대가 1번이에요."}));
+  var g=h("div",{class:"ord"});
+  shuffle(items).forEach(function(it){var num=h("i",{text:"?"}),b=h("button",{},num,it.n);
+    b.addEventListener("click",function(){if(b.classList.contains("pick"))return;
+      if(it===want[got.length]){got.push(it);b.classList.add("pick");num.textContent=got.length;fbk.className="fb good";fbk.textContent="좋아요!";
+        if(got.length===want.length){store.stars+=2;save();hdr();fbk.textContent="모두 맞혔어요! 🎉 (⭐+2)";var txt="순서는 "+want.map(function(x){return x.n.replace(/\(.*\)/,"")}).join(", 그다음 ")+"이에요. "+want.map(function(x){return x.d}).join(" ");
+          card.appendChild(h("div",{class:"exp",text:"📖 "+want.map(function(x,i){return (i+1)+". "+x.n+" — "+x.d}).join("\n"),style:"white-space:pre-wrap"}));
+          card.appendChild(h("div",{class:"row",style:"margin-top:12px"},h("button",{class:"btn ghost sm",text:"🔊 듣기",onclick:function(){say(txt)}}),h("button",{class:"btn",style:"margin-left:auto",text:"다시 하기",onclick:orderGame}),h("button",{class:"btn ghost",text:"처음으로",onclick:home})));
+          if(store.auto)say(txt)}}
+      else{fbk.className="fb bad";fbk.textContent="앗, 더 오래된 시대가 있어요. 다시 생각해 봐요!"}});
+    g.appendChild(b)});
+  card.appendChild(g);card.appendChild(fbk);card.appendChild(h("div",{class:"row",style:"margin-top:10px"},h("button",{class:"btn ghost sm",text:"← 처음으로",onclick:home})));box.appendChild(card);
+}
+
+/* Claude가 만드는 새 문제 */
+function startAI(){
+  if(!sample){toast("지금은 쓸 수 없어요 (Claude 연결 필요)");return}
+  var box=$("box");box.textContent="";box.appendChild(h("div",{class:"card"},h("span",{class:"spin"}),"새 문제를 만드는 중…"));
+  var cat=selCat==="전체"?"a mix of 인물, 사건, 유적·유물":selCat,era=selEra==="전체"?"any era of Korean history":selEra;
+  sample("Create 5 NEW multiple-choice quiz questions in Korean about Korean history for Korean elementary school students (grades 3-6, 사회 교과서 수준). Category: "+cat+". Era: "+era+". Use only well-established facts that appear in elementary textbooks. Exactly one option is correct; the 3 wrong options must clearly be wrong but plausible. Avoid exact dates unless very famous.\nReturn ONLY JSON: {\"questions\":[{\"cat\":\"인물|사건|유적·유물\",\"era\":\"선사|고조선|삼국|통일신라·발해|고려|조선|근현대\",\"q\":\"...\",\"ans\":\"correct option\",\"wr\":[\"w1\",\"w2\",\"w3\"],\"exp\":\"1-2 easy Korean sentences explaining the answer\"}]}",{modelTier:"default"})
+  .then(function(r){var t=r.text||"",j=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1)),ps=(j.questions||[]).filter(function(x){return x&&x.q&&x.ans&&Array.isArray(x.wr)&&x.wr.length>=3&&x.exp}).map(function(x){var q={cat:String(x.cat||"역사"),era:String(x.era||"역사"),q:String(x.q),ans:String(x.ans),wr:x.wr.slice(0,3).map(String),exp:String(x.exp),ai:true};return prep(q)});
+    if(!ps.length)throw new Error("empty");toast("AI가 만든 문제는 틀릴 수 있어요. 이상하면 어른과 함께 확인해요!");start(ps,false)})
+  .catch(function(e){home();toast(e&&e.code==="not_granted"?"Claude 사용이 허용되지 않았어요":"새 문제를 못 만들었어요. 다시 시도해 주세요")});
+}
+
+(window.claude||{use:function(){return Promise.resolve(null)}}).use("tts").then(function(t){tts=t}).catch(function(){});
+(window.claude||{use:function(){return Promise.resolve(null)}}).use("sample").then(function(s){sample=s}).catch(function(){});
+home();
+})();
+</script>
+</body>
+</html>

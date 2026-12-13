@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucy를 위한 영어 단어 앱</title>
+<meta name="claude:search" content="영어 어휘력을 키우는 단어 앱. 음성 스펠링이나 타이핑으로 단어를 찾으면 발음, 영어 설명, 한국어 뜻과 풀이, 예문, 비슷한 말·반대말·함께 쓰는 표현을 보여주고 단어장에 저장한다. 오늘의 새 단어, 퀴즈, 스펠링비, 내 단어로 만든 짧은 영어 이야기, 간격 복습, 스티커와 연속 학습일로 꾸준히 공부하게 돕는다. 영어 사전·단어장·단어 게임 앱과 비슷하다.">
+<style>
+:root{--bg:#fff8f1;--card:#fff;--ink:#2b2433;--mute:#7a7285;--line:#eadfd3;--pri:#ff6b8a;--pri-ink:#fff;--acc:#7a5cff;--ok:#2fa37a;--warn:#e0902b;--soft:#fff0f4;--bad:#e5484d}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1824;--card:#272131;--ink:#f3eef8;--mute:#a79fb5;--line:#3a3346;--pri:#ff7a98;--pri-ink:#2b1020;--acc:#a38bff;--ok:#4cc79b;--warn:#f0a94a;--soft:#33283a;--bad:#ff6b70}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 90px}
+header{text-align:center;padding:8px 0 10px}
+header h1{margin:0;font-size:22px;letter-spacing:-.3px}
+header h1 span{color:var(--pri)}
+header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.stats{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.stats span{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:3px 12px;font-weight:700;font-size:14px}
+nav{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:14px;position:sticky;top:8px;z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-weight:600;font-size:14px;padding:10px 2px;border-radius:10px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--pri);color:var(--pri-ink)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:3px;border-radius:10px;background:var(--warn);color:#fff;font-size:12px;line-height:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.row{display:flex;gap:8px;align-items:center}
+input[type=text]{flex:1;min-width:0;font:inherit;font-size:20px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=text]:focus{outline:none;border-color:var(--acc)}
+.btn{white-space:nowrap;flex:none;font:inherit;font-weight:700;border:0;border-radius:12px;padding:0 18px;min-height:48px;cursor:pointer;background:var(--pri);color:var(--pri-ink)}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.btn.ok{background:var(--ok);color:#fff}.btn.no{background:var(--bad);color:#fff}
+.mic{display:none;width:52px;min-height:48px;padding:0;font-size:22px;background:var(--acc);color:#fff;border:0;border-radius:12px;cursor:pointer;align-items:center;justify-content:center}
+body.hasmic .mic{display:inline-flex}
+.mic.on{background:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+.hint{color:var(--mute);font-size:13px;margin:8px 2px 0}
+.status{margin:10px 2px 0;font-size:14px;color:var(--mute);min-height:20px}
+.status.err{color:var(--bad)}
+.opt-line{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;color:var(--mute)}
+.word{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.word h2{margin:0;font-size:34px;letter-spacing:-.5px}
+.ipa{color:var(--acc);font-size:18px}
+.pos{display:inline-block;background:var(--soft);color:var(--pri);font-weight:700;font-size:13px;padding:2px 10px;border-radius:20px}
+.sec{margin-top:16px}
+.sec h3{margin:0 0 4px;font-size:13px;color:var(--mute);letter-spacing:.4px}
+.sec summary{cursor:pointer;font-weight:700;color:var(--acc)}
+.ko{font-size:22px;font-weight:700}
+.sec p{margin:2px 0}
+.ex{border-left:4px solid var(--pri);padding:4px 12px;margin:8px 0;background:var(--bg);border-radius:0 10px 10px 0}
+.ex .en{font-weight:600}.ex .kr{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:4px 12px;cursor:pointer}
+.chip.plain{cursor:default}
+.chip small{color:var(--mute);font-weight:400;margin-left:4px}
+.list .item{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.list .item:last-child{border:0}
+.item .w{font-weight:700;font-size:18px}
+.item .m{color:var(--mute);font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .due{font-size:12px;color:var(--warn);font-weight:700;white-space:nowrap}
+.empty{text-align:center;color:var(--mute);padding:28px 8px}
+.fc{text-align:center;padding:24px 14px}
+.fc .big{font-size:40px;font-weight:800;margin:6px 0}
+.prog{color:var(--mute);font-size:13px;font-weight:600}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mute);background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:12px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.gcard{font:inherit;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px;cursor:pointer}
+.gcard b{font-size:18px}.gcard span{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.qp{font-size:20px;font-weight:700;margin:10px 0}
+.qs{font-size:19px;margin:10px 0;line-height:1.6}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:18px;padding:12px 14px;margin:8px 0;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--bg))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--bg))}
+.fb{margin-top:12px;font-weight:700;min-height:24px}
+.fb.good{color:var(--ok)}.fb.bad{color:var(--bad)}
+.hearts{font-size:20px;letter-spacing:2px}
+.story{font-size:18px;line-height:1.8}
+mark{background:color-mix(in srgb,var(--pri) 28%,transparent);color:inherit;border-radius:5px;padding:0 3px;font-weight:700}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;text-align:center}
+.stk div{font-size:30px;background:var(--bg);border-radius:12px;padding:6px 0}
+.stk div.lock{filter:grayscale(1);opacity:.25}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--pri)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:24px;font-weight:700;z-index:20;box-shadow:0 4px 18px #0004}
+[hidden]{display:none!important}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>📚 <span>Lucy</span>를 위한 영어 단어 앱</h1>
+    <p>모르는 단어는 바로 찾고, 게임으로 내 것으로 만들어요</p>
+    <div class="stats"><span id="sStreak">🔥 0일</span><span id="sStar">⭐ 0</span><span id="sWords">📒 0단어</span></div>
+  </header>
+
+  <nav role="tablist">
+    <button role="tab" id="t-find" aria-selected="true">🔍 찾기</button>
+    <button role="tab" id="t-game" aria-selected="false">🎮 게임</button>
+    <button role="tab" id="t-book" aria-selected="false">📒 단어장</button>
+    <button role="tab" id="t-rev" aria-selected="false">⏰ 복습<span class="badge" id="nDue" hidden></span></button>
+  </nav>
+
+  <section id="v-find">
+    <div class="card">
+      <div class="row">
+        <input type="text" id="q" placeholder="단어를 입력하거나 🎤로 스펠링을 말하세요" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="영어 단어">
+        <button class="mic" id="mic" title="스펠링 말하기">🎤</button>
+        <button class="btn" id="go">찾기</button>
+      </div>
+      <p class="hint" id="micHint" hidden>🎤를 누르고 철자를 한 글자씩 말해 보세요. 예: “에이 피 피 엘 이” → apple (단어를 그냥 말해도 돼요)</p>
+      <label class="opt-line"><input type="checkbox" id="koFold"> 한국어 뜻은 접어 두고, 영어로 먼저 이해해 보기</label>
+      <div class="status" id="st" aria-live="polite"></div>
+    </div>
+    <div id="result"></div>
+    <div class="card" id="dailyCard">
+      <div class="row" style="justify-content:space-between">
+        <div><b>🌱 오늘의 새 단어</b><div class="hint" style="margin:0">내 단어장보다 조금 더 어려운 단어 5개. 눌러서 찾아봐요.</div></div>
+        <button class="btn sm" id="dailyBtn">받기</button>
+      </div>
+      <div class="chips" id="dailyList" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <section id="v-game" hidden><div id="gameBox"></div></section>
+
+  <section id="v-book" hidden>
+    <div class="card" id="bookStats"></div>
+    <div class="card list" id="bookList"></div>
+  </section>
+
+  <section id="v-rev" hidden>
+    <div class="card fc" id="revBox"></div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+        <div style="flex:1;min-width:200px"><b>복습 알림</b><div class="hint" id="notiState" style="margin:2px 0 0"></div></div>
+        <button class="btn sm ghost" id="notiBtn">알림 켜기</button>
+      </div>
+      <div class="note">복습 간격: 다음 날 → 3일 → 7일 → 14일 → 30일 뒤. 기억이 안 나면 다음 날로 돌아가요.</div>
+    </div>
+  </section>
+</div>
+<div id="toast" hidden></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="gyuri-vocab-v1", INTERVALS=[1,3,7,14,30], DAY=86400000;
+var STICKERS=["🐶","🐱","🐰","🦊","🐼","🐨","🦁","🐯","🐸","🐵","🦄","🐙","🐬","🦋","🐢","🦉","🚀","🌈","🍓","🍭","🎈","🎨","👑","🏆"];
+var store=load(), cur=null, deck=[], di=0, revealed=false;
+var dict=null, tts=null, sample=null, listening=false, micCtx=null, quiz=null, bee=null;
+
+/* ---------- 기본 도구 ---------- */
+function load(){var s;try{s=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){s={}}
+  if(!s||typeof s!=="object")s={};s.words=s.words||{};s.stars=s.stars||0;s.days=s.days||[];s.koFold=!!s.koFold;s.best=s.best||0;return s}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function h(tag,props){var e=document.createElement(tag);props=props||{};for(var k in props){if(k==="class")e.className=props[k];else if(k==="text")e.textContent=props[k];else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),props[k]);else e.setAttribute(k,props[k])}
+  for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null)continue;e.appendChild(typeof c==="string"?document.createTextNode(c):c)}return e}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
+function wre(w){return new RegExp("\\b"+esc(w)+"(?:s|es|ed|d|ing)?\\b","ig")}
+function setStatus(t,err,spin){var s=$("st");s.className="status"+(err?" err":"");s.textContent="";if(spin)s.appendChild(h("span",{class:"spin"}));s.appendChild(document.createTextNode(t||""))}
+var toastT;function toast(t){var e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){e.hidden=true},2600)}
+function ymd(d){d=d||new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function streak(){var s=0,d=new Date();if(store.days.indexOf(ymd(d))<0)d.setDate(d.getDate()-1);while(store.days.indexOf(ymd(d))>=0){s++;d.setDate(d.getDate()-1)}return s}
+function addStars(n){var before=Math.floor(store.stars/10);store.stars+=n;var t=ymd();if(store.days.indexOf(t)<0){store.days.push(t);if(store.days.length>400)store.days=store.days.slice(-400)}save();hdr();
+  var after=Math.floor(store.stars/10);if(after>before&&after<=STICKERS.length)toast("🎉 새 스티커 "+STICKERS[after-1]+" 획득!")}
+function hdr(){$("sStreak").textContent="🔥 "+streak()+"일";$("sStar").textContent="⭐ "+store.stars;$("sWords").textContent="📒 "+allWords().length+"단어"}
+function ask(prompt){if(!sample)return Promise.reject({code:"none"});return sample(prompt,{modelTier:"quick"}).then(function(r){var t=r.text||"",a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<0)throw new Error("format");return JSON.parse(t.slice(a,b+1))})}
+function errMsg(e){return e&&e.code==="none"?"지금은 이 기능을 쓸 수 없어요. (Claude 연결 필요)":e&&e.code==="not_granted"?"Claude 사용이 허용되지 않았어요.":e&&e.code==="rate_limited"?"잠시 후 다시 시도해 주세요.":"잘 안 됐어요. 다시 시도해 주세요."}
+
+/* ---------- 탭 ---------- */
+var tabs={find:"t-find",game:"t-game",book:"t-book",rev:"t-rev"};
+function show(name){for(var k in tabs){$("v-"+k).hidden=k!==name;$(tabs[k]).setAttribute("aria-selected",k===name)}
+  if(name==="game")gameMenu();if(name==="book")renderBook();if(name==="rev"){buildDeck();renderRev();renderNoti()}}
+Object.keys(tabs).forEach(function(k){$(tabs[k]).addEventListener("click",function(){show(k)})});
+
+/* ---------- 철자 음성 → 단어 ---------- */
+var LET={ay:"a",eh:"a",bee:"b",be:"b",see:"c",sea:"c",cee:"c",dee:"d",gee:"g",aitch:"h",eye:"i",jay:"j",kay:"k",el:"l",ell:"l",em:"m",en:"n",oh:"o",owe:"o",pee:"p",pea:"p",cue:"q",queue:"q",are:"r",ar:"r",ess:"s",es:"s",tea:"t",tee:"t",you:"u",yu:"u",vee:"v",ex:"x",why:"y",wye:"y",zee:"z",zed:"z",
+ "에이":"a","비":"b","씨":"c","시":"c","디":"d","이":"e","에프":"f","지":"g","쥐":"g","에이치":"h","에이취":"h","아이":"i","제이":"j","케이":"k","엘":"l","엠":"m","앤":"n","엔":"n","오":"o","피":"p","큐":"q","알":"r","아르":"r","에스":"s","티":"t","유":"u","브이":"v","더블유":"w","엑스":"x","와이":"y","지이":"z","제트":"z","젯":"z"};
+function parseSpelled(raw){
+  var t=(raw||"").toLowerCase().replace(/double\s*u/g,"w").replace(/[^a-zㄱ-ㆎ가-힣\s'-]/g," ").trim();
+  var toks=t.split(/\s+/).filter(Boolean);
+  if(toks.length>=3){var out="",ok=0;toks.forEach(function(x){var l=x.length===1&&/[a-z]/.test(x)?x:LET[x];if(l){out+=l;ok++}});if(ok>=Math.ceil(toks.length*0.7))return out}
+  if(toks.length===1)return toks[0].replace(/[^a-z'-]/g,"");
+  return toks.join(" ").replace(/[^a-z '-]/g,"").trim();
+}
+function micBtn(input,cb,onErr){
+  var b=h("button",{class:"mic",title:"말해서 입력","aria-label":"말해서 입력",text:"🎤"});
+  b.addEventListener("click",function(){
+    if(!dict)return;
+    if(listening){dict.stop().catch(function(){});return}
+    input.value="";micCtx={input:input,btn:b,cb:cb};
+    dict.start().catch(function(e){micCtx=null;onErr&&onErr(e&&e.code==="not_granted"?"마이크 사용이 허용되지 않았어요. 직접 입력해 주세요.":"음성 입력을 시작하지 못했어요. 직접 입력해 주세요.")});
+  });return b}
+function micInit(){
+  (window.claude||{use:function(){return Promise.resolve(null)}}).use("dictation").then(function(d){
+    if(!d)d=mkDict();if(!d)return;dict=d;document.body.classList.add("hasmic");$("micHint").hidden=false;
+    d.onPartial(function(o){if(micCtx)micCtx.input.value=parseSpelled(o.text)||o.text});
+    d.onFinal(function(o){if(micCtx){var w=parseSpelled(o.text);if(w)micCtx.input.value=w}});
+    d.onState(function(o){listening=o.state==="listening";
+      document.querySelectorAll(".mic").forEach(function(b){var on=listening&&micCtx&&micCtx.btn===b;b.classList.toggle("on",!!on);b.textContent=on?"■":"🎤"});
+      if(!listening&&o.state==="idle"&&micCtx){var c=micCtx;micCtx=null;if(c.input.value.trim()&&c.cb)c.cb(c.input.value)}});
+  }).catch(function(){});
+}
+function speak(text,rate){
+  var fb=function(){try{if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate||0.9;speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}};
+  if(tts){tts.speak(text,{language:"en",rate:rate||0.9}).catch(fb)}else fb();
+}
+function spk(word,label,rate){return h("button",{class:"btn sm ghost",text:label||"🔊 듣기",onclick:function(){speak(word,rate)}})}
+
+/* ---------- 단어 찾기 ---------- */
+
+function uniq(a){var o=[];a.forEach(function(x){if(x&&o.indexOf(x)<0)o.push(x)});return o}
+var POSKO={noun:"명사",verb:"동사",adjective:"형용사",adverb:"부사",pronoun:"대명사",preposition:"전치사",conjunction:"접속사",interjection:"감탄사"};
+function fallbackLookup(w){
+  setStatus("“"+w+"” 찾는 중…",false,true);$("result").textContent="";
+  fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(w)).then(function(r){if(!r.ok)throw new Error("nf");return r.json()}).then(function(arr){
+    var e=arr[0],m=e.meanings||[],m0=m[0]||{},defs=[],exs=[],syn=[],ant=[];
+    m.forEach(function(mm){(mm.definitions||[]).forEach(function(d){if(d.definition)defs.push(d.definition);if(d.example)exs.push(d.example);(d.synonyms||[]).forEach(function(x){syn.push(x)});(d.antonyms||[]).forEach(function(x){ant.push(x)})});(mm.synonyms||[]).forEach(function(x){syn.push(x)});(mm.antonyms||[]).forEach(function(x){ant.push(x)})});
+    var ph=e.phonetic||((e.phonetics||[]).filter(function(p){return p.text})[0]||{}).text||"";
+    return fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(e.word)+"&langpair=en|ko").then(function(r){return r.json()}).catch(function(){return {}}).then(function(t){
+      var ko=(t&&t.responseData&&t.responseData.translatedText)||"";
+      var d={word:String(e.word).toLowerCase(),ipa:ph,pos:POSKO[m0.partOfSpeech]||m0.partOfSpeech||"",en_def:defs[0]||"",ko_meaning:ko,ko_explain:"",examples:exs.slice(0,3).map(function(x){return{en:x,ko:""}}),synonyms:uniq(syn).slice(0,3),antonyms:uniq(ant).slice(0,3),collocations:[],forms:""};
+      var k=d.word,isNew=!store.words[k];
+      if(isNew)store.words[k]={data:d,added:Date.now(),lookups:1,stage:0,due:Date.now()+DAY*INTERVALS[0]};
+      else{store.words[k].data=d;store.words[k].lookups=(store.words[k].lookups||0)+1}
+      cur=d;addStars(isNew?1:0);setStatus(isNew?"단어장에 저장했어요 ✔ (⭐+1) 복습 알림 예정: 내일":"단어 정보를 새로 채웠어요 ✔");renderResult(d);hdr();refreshBadges();speak(d.word);
+    });
+  }).catch(function(){setStatus("사전에서 찾지 못했어요. 철자와 인터넷 연결을 확인해 주세요.",true)});
+}
+function mkDict(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;var rec=null,pcb=null,fcb=null,scb=null;
+  return{onPartial:function(f){pcb=f},onFinal:function(f){fcb=f},onState:function(f){scb=f},
+    start:function(){return new Promise(function(res,rej){rec=new SR();rec.lang="en-US";rec.interimResults=true;rec.continuous=false;
+      rec.onstart=function(){scb&&scb({state:"listening"});res()};
+      rec.onresult=function(e){var t="",fin=false;for(var i=e.resultIndex;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal)fin=true}var f=fin?fcb:pcb;f&&f({text:t})};
+      rec.onerror=function(e){rej({code:e.error==="not-allowed"?"not_granted":"error"})};
+      rec.onend=function(){scb&&scb({state:"idle",reason:"stopped"})};
+      try{rec.start()}catch(x){rej(x)}})},
+    stop:function(){try{rec&&rec.stop()}catch(e){}return Promise.resolve()}}}
+function lookup(raw){
+  var w=parseSpelled(raw);
+  if(!w||!/^[a-z][a-z '-]*$/.test(w)){setStatus("영어 단어를 입력해 주세요.",true);return}
+  $("q").value=w;var ent=store.words[w];
+  if(ent&&ent.data&&ent.data.collocations){ent.lookups=(ent.lookups||1)+1;save();cur=ent.data;addStars(0);setStatus("단어장에 있는 단어예요 (찾은 횟수 "+ent.lookups+"회)");renderResult(cur);hdr();return}
+  if(!sample){fallbackLookup(w);return}
+  setStatus("“"+w+"” 찾는 중…",false,true);$("result").textContent="";
+  var p="You are a friendly English dictionary for a Korean elementary-school student (about 8 years old) who has studied English for 3 years. Look up the English word or phrase: \""+w+"\".\n"+
+  "If it is misspelled, use the most likely intended word and set \"word\" to the corrected spelling.\n"+
+  "Return ONLY one JSON object, no markdown, with keys:\n"+
+  "word (string), ipa (IPA like /ˈæp.əl/), pos (short Korean part of speech such as 명사, 동사, 형용사),\n"+
+  "en_def (simple English explanation, CEFR A2-B1 level, 1-2 sentences),\n"+
+  "ko_meaning (core Korean meaning, short, e.g. '사과'),\n"+
+  "ko_explain (Korean 풀이: 1-3 easy sentences explaining the meaning, nuance, and a memory tip, for a child),\n"+
+  "examples (array of 3 {en, ko}: easy natural English example sentences with Korean translations),\n"+
+  "synonyms (array of up to 3 easy English words with similar meaning; may be empty),\n"+
+  "antonyms (array of up to 3 easy English opposite words; empty array if none),\n"+
+  "collocations (array of 3 short common phrases using the word, e.g. 'make a decision'),\n"+
+  "forms (short string of related word forms, e.g. 'decide (v) → decision (n) → decisive (adj)'; empty string if none),\n"+
+  "found (boolean; false if this is not a real English word).";
+  ask(p).then(function(d){
+    if(d.found===false||!d.word){setStatus("“"+w+"”는 영어 단어가 아닌 것 같아요. 철자를 다시 확인해 보세요.",true);return}
+    d.word=String(d.word).toLowerCase();var k=d.word,isNew=!store.words[k];
+    if(isNew)store.words[k]={data:d,added:Date.now(),lookups:1,stage:0,due:Date.now()+DAY*INTERVALS[0]};
+    else{store.words[k].data=d;store.words[k].lookups=(store.words[k].lookups||0)+1}
+    cur=d;addStars(isNew?1:0);setStatus(isNew?"단어장에 저장했어요 ✔ (⭐+1) 복습 알림 예정: 내일":"단어 정보를 새로 채웠어요 ✔");
+    renderResult(d);hdr();refreshBadges();speak(d.word);
+  }).catch(function(e){setStatus(errMsg(e),true)});
+}
+function chipList(arr,clickable){var box=h("div",{class:"chips"});(arr||[]).forEach(function(x){x=String(x);
+  box.appendChild(clickable?h("button",{class:"chip",text:x,onclick:function(){$("q").value=x;lookup(x)}}):h("span",{class:"chip plain",text:x}))});return box}
+function renderResult(d){
+  var box=$("result");box.textContent="";var card=h("div",{class:"card"});
+  card.appendChild(h("div",{class:"word"},h("h2",{text:d.word}),h("span",{class:"ipa",text:d.ipa||""}),spk(d.word,"🔊 발음"),spk(d.word,"🐢 천천히",0.7)));
+  if(d.pos)card.appendChild(h("div",{style:"margin-top:6px"},h("span",{class:"pos",text:d.pos})));
+  var en=h("div",{class:"sec"},h("h3",{text:"ENGLISH MEANING"}),h("p",{text:d.en_def||""}),h("button",{class:"btn sm ghost",style:"margin-top:6px",text:"🔊 영어 설명 듣기",onclick:function(){speak(d.en_def||d.word)}}));
+  var ko=h("div",{},h("h3",{text:"한국어 뜻"}),h("div",{class:"ko",text:d.ko_meaning||""}),h("h3",{style:"margin-top:10px",text:"한국어 풀이"}),h("p",{text:d.ko_explain||""}));
+  if(store.koFold){card.appendChild(en);card.appendChild(h("details",{class:"sec"},h("summary",{text:"🇰🇷 한국어 뜻 보기"}),ko))}
+  else{card.appendChild(h("div",{class:"sec"},ko));card.appendChild(en)}
+  var ex=h("div",{class:"sec"},h("h3",{text:"예문"}));
+  (d.examples||[]).slice(0,3).forEach(function(x){ex.appendChild(h("div",{class:"ex"},h("div",{class:"en",text:x.en||""}),h("div",{class:"kr",text:x.ko||""}),h("button",{class:"btn sm ghost",style:"margin-top:4px",text:"🔊",title:"예문 듣기",onclick:function(){speak(x.en)}})))});
+  card.appendChild(ex);
+  var fam=h("div",{class:"sec"},h("h3",{text:"어휘 넓히기 (눌러서 찾아보기)"}));var any=false;
+  function line(lbl,node){fam.appendChild(h("div",{style:"margin:6px 0"},h("div",{class:"prog",text:lbl}),node));any=true}
+  if(d.synonyms&&d.synonyms.length)line("비슷한 말",chipList(d.synonyms,true));
+  if(d.antonyms&&d.antonyms.length)line("반대말",chipList(d.antonyms,true));
+  if(d.collocations&&d.collocations.length)line("함께 쓰는 표현",chipList(d.collocations,false));
+  if(d.forms)line("단어 가족",h("div",{text:d.forms}));
+  if(any)card.appendChild(fam);
+  box.appendChild(card);
+}
+$("go").addEventListener("click",function(){lookup($("q").value)});
+$("q").addEventListener("keydown",function(e){if(e.key==="Enter")lookup($("q").value)});
+$("q").parentNode.insertBefore(micBtn($("q"),lookup,function(m){setStatus(m,true)}),$("go"));
+$("mic").remove();
+$("koFold").checked=store.koFold;
+$("koFold").addEventListener("change",function(){store.koFold=$("koFold").checked;save();if(cur)renderResult(cur)});
+
+/* ---------- 오늘의 새 단어 ---------- */
+function renderDaily(){var box=$("dailyList");box.textContent="";var dl=store.daily;
+  if(!dl||dl.date!==ymd()){$("dailyBtn").textContent="받기";return}
+  $("dailyBtn").textContent="새로 받기";
+  dl.words.forEach(function(o){box.appendChild(h("button",{class:"chip",onclick:function(){$("q").value=o.word;lookup(o.word);window.scrollTo(0,0)}},o.word,h("small",{text:o.ko||""})))})}
+$("dailyBtn").addEventListener("click",function(){
+  if(!sample){toast("지금은 쓸 수 없어요");return}
+  var b=$("dailyBtn");b.disabled=true;b.textContent="찾는 중…";
+  var mine=allWords().slice(0,80).join(", ")||"(none yet)";
+  ask("A Korean child (about 8) has studied English for 3 years; her academy says she needs a bigger vocabulary. Her saved words: "+mine+".\nSuggest 5 NEW English words that are NOT in that list, slightly above her current level (CEFR A2 to B1), useful for school, stories and daily life. Mix verbs, adjectives and nouns. Return ONLY JSON: {\"words\":[{\"word\":\"...\",\"ko\":\"short Korean meaning\"}]}")
+  .then(function(r){store.daily={date:ymd(),words:(r.words||[]).slice(0,5)};save();renderDaily()})
+  .catch(function(e){toast(errMsg(e))}).then(function(){b.disabled=false;renderDaily()});
+});
+
+/* ---------- 단어장 ---------- */
+function allWords(){return Object.keys(store.words).sort(function(a,b){return store.words[b].added-store.words[a].added})}
+function dueWords(){var n=Date.now();return allWords().filter(function(k){return store.words[k].due<=n})}
+function refreshBadges(){var n=dueWords().length;$("nDue").hidden=!n;$("nDue").textContent=n;hdr()}
+function dueText(due){var d=Math.ceil((due-Date.now())/DAY);return d<=0?"복습할 시간!":d+"일 뒤"}
+var delArm={};
+function renderBook(){
+  var ws=allWords(),now=Date.now(),week=ws.filter(function(k){return store.words[k].added>now-7*DAY}).length,mast=ws.filter(function(k){return (store.words[k].stage||0)>=3}).length;
+  var st=$("bookStats");st.textContent="";
+  st.appendChild(h("div",{class:"row",style:"justify-content:space-around;text-align:center"},
+    h("div",{},h("div",{class:"ko",text:String(ws.length)}),h("div",{class:"prog",text:"내 단어"})),
+    h("div",{},h("div",{class:"ko",text:"+"+week}),h("div",{class:"prog",text:"이번 주 새 단어"})),
+    h("div",{},h("div",{class:"ko",text:String(mast)}),h("div",{class:"prog",text:"완전히 외운 단어"}))));
+  var next=10*Math.ceil((ws.length+1)/10);
+  st.appendChild(h("div",{class:"hint",text:"다음 목표: "+next+"단어 (앞으로 "+(next-ws.length)+"개)"}));
+  st.appendChild(h("div",{class:"bar"},h("i",{style:"width:"+Math.round((ws.length%10||(ws.length?10:0))*10)+"%"})));
+  var box=$("bookList");box.textContent="";
+  if(!ws.length){box.appendChild(h("div",{class:"empty",text:"아직 저장된 단어가 없어요. 단어를 찾으면 자동으로 여기에 모여요."}));return}
+  ws.forEach(function(k){var e=store.words[k],d=e.data||{};
+    box.appendChild(h("div",{class:"item",onclick:function(){cur=d;show("find");$("q").value=k;setStatus("");renderResult(d)}},
+      h("span",{class:"w",text:k}),h("span",{class:"m",text:d.ko_meaning||""}),h("span",{class:"due",text:dueText(e.due)}),
+      h("button",{class:"btn sm ghost","aria-label":k+" 삭제",text:"✕",onclick:function(ev){ev.stopPropagation();
+        if(delArm[k]){delete store.words[k];delete delArm[k];save();renderBook();refreshBadges()}
+        else{delArm[k]=1;ev.target.textContent="삭제?";setTimeout(function(){delete delArm[k];if(ev.target)ev.target.textContent="✕"},2500)}}})));
+  });
+}
+
+/* ---------- 복습 ---------- */
+function buildDeck(){deck=dueWords();di=0;revealed=false}
+function renderRev(){
+  var box=$("revBox");box.textContent="";
+  if(!allWords().length){box.appendChild(h("div",{class:"empty",text:"단어장이 비어 있어요. 먼저 단어를 찾아 보세요!"}));return}
+  if(di>=deck.length){
+    box.appendChild(h("div",{class:"big",text:deck.length?"🎉 오늘 복습 끝!":"✅ 지금 복습할 단어가 없어요"}));
+    var next=allWords().map(function(k){return store.words[k].due}).sort(function(a,b){return a-b})[0];
+    box.appendChild(h("p",{class:"prog",text:next?"다음 복습: "+dueText(next):""}));
+    box.appendChild(h("div",{class:"actions"},h("button",{class:"btn ghost",text:"전체 단어 연습하기",onclick:function(){deck=shuffle(allWords());di=0;revealed=false;renderRev()}})));
+    refreshBadges();return}
+  var k=deck[di],e=store.words[k],d=e.data||{};
+  box.appendChild(h("div",{class:"prog",text:(di+1)+" / "+deck.length}));
+  box.appendChild(h("div",{class:"big",text:k}));box.appendChild(spk(k,"🔊 발음"));
+  if(!revealed){
+    box.appendChild(h("p",{class:"hint",text:"뜻이 기억나나요? 먼저 떠올려 본 다음 확인해요."}));
+    box.appendChild(h("div",{class:"actions"},h("button",{class:"btn",text:"뜻 확인하기",onclick:function(){revealed=true;renderRev()}})));
+  }else{
+    box.appendChild(h("div",{class:"ko",style:"margin-top:12px",text:d.ko_meaning||""}));
+    box.appendChild(h("p",{text:d.en_def||""}));
+    if(d.examples&&d.examples[0])box.appendChild(h("div",{class:"ex",style:"text-align:left"},h("div",{class:"en",text:d.examples[0].en}),h("div",{class:"kr",text:d.examples[0].ko})));
+    box.appendChild(h("div",{class:"actions"},h("button",{class:"btn no",text:"🤔 헷갈려요",onclick:function(){grade(k,false)}}),h("button",{class:"btn ok",text:"😄 알아요",onclick:function(){grade(k,true)}})));
+  }
+}
+function grade(k,ok){var e=store.words[k];e.stage=ok?Math.min((e.stage||0)+1,INTERVALS.length-1):0;e.due=Date.now()+DAY*INTERVALS[e.stage];
+  addStars(ok?1:0);save();di++;revealed=false;renderRev();refreshBadges()}
+
+/* ---------- 게임 ---------- */
+function gameMenu(){
+  quiz=null;bee=null;var box=$("gameBox");box.textContent="";var n=allWords().length;
+  box.appendChild(h("div",{class:"card"},
+    h("div",{class:"grid2"},
+      h("button",{class:"gcard",onclick:startQuiz},h("b",{text:"🎯 단어 퀴즈"}),h("span",{text:"듣고 고르기 · 뜻 맞히기 · 빈칸 채우기 (10문제, 단어 4개 이상)"})),
+      h("button",{class:"gcard",onclick:startBee},h("b",{text:"🐝 스펠링비"}),h("span",{text:"듣고 철자를 말하거나 써요. 목숨 ❤ 3개"})),
+      h("button",{class:"gcard",onclick:startStory},h("b",{text:"📖 내 단어로 이야기"}),h("span",{text:"저장한 단어 5개가 들어간 짧은 영어 이야기 (단어 3개 이상)"}))),
+    h("div",{class:"fb bad",id:"gameMsg"}),
+    h("div",{class:"hint",text:"지금 단어장에 "+n+"개 · 정답 하나에 ⭐ 1개, ⭐ 10개마다 새 스티커!"})));
+  var got=Math.min(Math.floor(store.stars/10),STICKERS.length),sk=h("div",{class:"stk"});
+  STICKERS.forEach(function(s,i){sk.appendChild(h("div",{class:i<got?"":"lock",text:i<got?s:"❔"}))});
+  box.appendChild(h("div",{class:"card"},h("b",{text:"🏅 스티커판 "+got+" / "+STICKERS.length}),h("div",{class:"bar"},h("i",{style:"width:"+(store.stars%10)*10+"%"})),h("div",{class:"hint",text:"다음 스티커까지 ⭐ "+(10-store.stars%10)+"개"}),h("div",{style:"height:10px"}),sk));
+}
+function gameMsg(t){var e=$("gameMsg");if(e)e.textContent=t}
+function backBtn(){return h("button",{class:"btn ghost",text:"← 게임 메뉴",onclick:gameMenu})}
+function markDue(k){var e=store.words[k];if(e){e.stage=0;e.due=Date.now();save();refreshBadges()}}
+
+/* 퀴즈 */
+function blankOf(k){var ex=(store.words[k].data||{}).examples||[];for(var i=0;i<ex.length;i++){var s=ex[i]&&ex[i].en;if(s&&wre(k).test(s))return s.replace(wre(k),"_____")}return null}
+function maskDef(k){var d=(store.words[k].data||{}).en_def||"";return d.replace(wre(k),"_____")}
+function qOK(k,t){var d=store.words[k].data||{};if(t==="def")return !!d.en_def;if(t==="ko")return !!d.ko_meaning;if(t==="blank")return !!blankOf(k);return true}
+function startQuiz(){
+  var keys=allWords();if(keys.length<4){gameMsg("퀴즈는 단어가 4개 이상 있어야 해요. 지금 "+keys.length+"개예요.");return}
+  var dueS=shuffle(dueWords()),rest=shuffle(keys.filter(function(k){return dueS.indexOf(k)<0})),order=dueS.concat(rest),qs=[],seq=["listen","def","blank","ko","type"];
+  for(var i=0;i<10;i++){var k=order[i%order.length],t=null;for(var j=0;j<seq.length&&!t;j++){var c=seq[(i+j)%seq.length];if(qOK(k,c))t=c}qs.push({k:k,t:t||"listen"})}
+  quiz={qs:qs,i:0,score:0,keys:keys};renderQ();
+}
+function choices(k){var o=shuffle(quiz.keys.filter(function(x){return x!==k})).slice(0,3);o.push(k);return shuffle(o)}
+function renderQ(){
+  var box=$("gameBox");box.textContent="";var q=quiz.qs[quiz.i];if(!q){endQuiz();return}
+  var k=q.k,d=store.words[k].data||{},card=h("div",{class:"card"}),done=false,fb=h("div",{class:"fb"});
+  card.appendChild(h("div",{class:"prog",text:"문제 "+(quiz.i+1)+" / "+quiz.qs.length+"  ·  맞힌 개수 "+quiz.score}));
+  card.appendChild(h("div",{class:"bar"},h("i",{style:"width:"+(quiz.i/quiz.qs.length*100)+"%"})));
+  function finish(ok){if(done)return;done=true;
+    if(ok){quiz.score++;addStars(1);fb.className="fb good";fb.textContent="정답! 🎉 (⭐+1)"}
+    else{markDue(k);fb.className="fb bad";fb.textContent="아쉬워요. 정답: "+k+(d.ko_meaning?" ("+d.ko_meaning+")":"")}
+    card.appendChild(h("div",{class:"actions"},spk(k,"🔊 "+k),h("button",{class:"btn",text:quiz.i+1>=quiz.qs.length?"결과 보기":"다음 →",onclick:function(){quiz.i++;renderQ()}})))}
+  function opts(){choices(k).forEach(function(c){var b=h("button",{class:"opt",text:c});b.addEventListener("click",function(){if(done)return;b.classList.add(c===k?"good":"bad");if(c!==k)card.querySelectorAll(".opt").forEach(function(x){if(x.textContent===k)x.classList.add("good")});finish(c===k)});card.appendChild(b)})}
+  if(q.t==="listen"){card.appendChild(h("div",{class:"qp",text:"🔊 잘 듣고 알맞은 철자를 고르세요"}));card.appendChild(spk(k,"🔊 다시 듣기"));opts();setTimeout(function(){speak(k)},200)}
+  else if(q.t==="def"){card.appendChild(h("div",{class:"qp",text:"이 설명에 맞는 단어는?"}));card.appendChild(h("div",{class:"qs",text:maskDef(k)}));opts()}
+  else if(q.t==="blank"){card.appendChild(h("div",{class:"qp",text:"빈칸에 들어갈 단어는?"}));card.appendChild(h("div",{class:"qs",text:blankOf(k)}));opts()}
+  else if(q.t==="ko"){card.appendChild(h("div",{class:"qp",text:"이 뜻에 맞는 영어 단어는?"}));card.appendChild(h("div",{class:"qs ko",text:d.ko_meaning}));opts()}
+  else{card.appendChild(h("div",{class:"qp",text:"🔊 듣고 철자를 써 보세요 (🎤로 말해도 돼요)"}));card.appendChild(spk(k,"🔊 다시 듣기"));
+    var inp=h("input",{type:"text",autocomplete:"off",autocapitalize:"off",spellcheck:"false","aria-label":"철자"}),go=h("button",{class:"btn",text:"확인"});
+    function chk(){if(done)return;finish(parseSpelled(inp.value)===k)}
+    go.addEventListener("click",chk);inp.addEventListener("keydown",function(e){if(e.key==="Enter")chk()});
+    card.appendChild(h("div",{class:"row",style:"margin-top:10px"},inp,micBtn(inp,function(){chk()},null),go));setTimeout(function(){speak(k)},200)}
+  card.appendChild(fb);box.appendChild(card);
+}
+function endQuiz(){
+  var box=$("gameBox");box.textContent="";var n=quiz.qs.length,s=quiz.score;if(s===n)addStars(3);
+  box.appendChild(h("div",{class:"card fc"},h("div",{class:"big",text:s===n?"🏆 만점!":s>=n*0.7?"👏 잘했어요!":"💪 다시 도전!"}),h("div",{class:"ko",text:s+" / "+n}),
+    h("p",{class:"hint",text:s===n?"보너스 ⭐ 3개를 받았어요!":"틀린 단어는 ⏰ 복습에 바로 올라갔어요."}),
+    h("div",{class:"actions"},h("button",{class:"btn",text:"한 번 더",onclick:startQuiz}),backBtn())));
+}
+
+/* 스펠링비 */
+function startBee(){var keys=allWords();if(!keys.length){gameMsg("먼저 단어를 찾아 단어장에 모아 보세요.");return}
+  bee={order:shuffle(keys),i:0,lives:3,score:0,tries:0};renderBee()}
+function pattern(k,n){return k.split("").map(function(c,i){return /[a-z]/.test(c)&&i>=n?"_":c}).join(" ")}
+function renderBee(){
+  var box=$("gameBox");box.textContent="";if(bee.lives<=0||bee.i>=bee.order.length){endBee();return}
+  var k=bee.order[bee.i],d=store.words[k].data||{},card=h("div",{class:"card fc"}),over=false;
+  card.appendChild(h("div",{class:"hearts",text:"❤".repeat(bee.lives)+"🖤".repeat(3-bee.lives)}));
+  card.appendChild(h("div",{class:"prog",text:"맞힌 단어 "+bee.score+"  ·  최고 기록 "+store.best}));
+  card.appendChild(h("div",{class:"qp",text:"🐝 듣고 철자를 말하거나 써 보세요"}));
+  var hintBox=h("div",{class:"hint",style:"font-size:16px"});
+  card.appendChild(h("div",{class:"actions",style:"margin-top:6px"},spk(k,"🔊 다시 듣기"),
+    h("button",{class:"btn sm ghost",text:"📖 뜻 힌트",onclick:function(){hintBox.textContent=(d.ko_meaning||"")+(d.en_def?" · "+maskDef(k):"")}}),
+    h("button",{class:"btn sm ghost",text:"🔤 첫 글자",onclick:function(){hintBox.textContent=pattern(k,1)}})));
+  card.appendChild(hintBox);
+  var inp=h("input",{type:"text",autocomplete:"off",autocapitalize:"off",spellcheck:"false","aria-label":"철자"}),go=h("button",{class:"btn",text:"확인"}),fb=h("div",{class:"fb"});
+  function next(){bee.i++;bee.tries=0;renderBee()}
+  function chk(){if(over)return;var v=parseSpelled(inp.value);if(!v)return;
+    if(v===k){over=true;bee.score++;if(bee.score>store.best)store.best=bee.score;addStars(1);fb.className="fb good";fb.textContent="정답! 🎉 (⭐+1)";card.appendChild(h("div",{class:"actions"},h("button",{class:"btn",text:"다음 →",onclick:next})))}
+    else if(bee.tries===0){bee.tries=1;fb.className="fb bad";fb.textContent="아쉬워요! 한 번 더 — 힌트: "+pattern(k,1);inp.value=""}
+    else{over=true;bee.lives--;markDue(k);fb.className="fb bad";fb.textContent="정답은 "+k.split("").join(" ")+" 😢";card.appendChild(h("div",{class:"actions"},spk(k,"🔊 "+k),h("button",{class:"btn",text:"다음 →",onclick:next})))}}
+  go.addEventListener("click",chk);inp.addEventListener("keydown",function(e){if(e.key==="Enter")chk()});
+  card.appendChild(h("div",{class:"row",style:"margin-top:12px"},inp,micBtn(inp,function(){chk()},function(m){fb.className="fb bad";fb.textContent=m}),go));
+  card.appendChild(fb);box.appendChild(card);setTimeout(function(){speak(k)},200);
+}
+function endBee(){var box=$("gameBox");box.textContent="";save();
+  box.appendChild(h("div",{class:"card fc"},h("div",{class:"big",text:bee.lives>0?"🎉 모든 단어 완료!":"🐝 게임 끝!"}),h("div",{class:"ko",text:bee.score+"개 맞힘"}),
+    h("p",{class:"hint",text:"최고 기록 "+store.best+"개 · 틀린 단어는 ⏰ 복습에 올라갔어요."}),
+    h("div",{class:"actions"},h("button",{class:"btn",text:"다시 하기",onclick:startBee}),backBtn())))}
+
+/* 이야기 */
+function highlight(text,words){var re=new RegExp("\\b(?:"+words.slice().sort(function(a,b){return b.length-a.length}).map(esc).join("|")+")(?:s|es|ed|d|ing)?\\b","ig"),f=document.createDocumentFragment(),last=0,m;
+  while((m=re.exec(text))){if(m.index>last)f.appendChild(document.createTextNode(text.slice(last,m.index)));f.appendChild(h("mark",{text:m[0]}));last=re.lastIndex;if(!m[0].length)re.lastIndex++}
+  if(last<text.length)f.appendChild(document.createTextNode(text.slice(last)));return f}
+function startStory(){
+  var keys=allWords();if(keys.length<3){gameMsg("이야기는 단어가 3개 이상 있어야 해요. 지금 "+keys.length+"개예요.");return}
+  if(!sample){gameMsg("지금은 이야기를 만들 수 없어요. (Claude 연결 필요)");return}
+  var dueS=shuffle(dueWords()),rest=shuffle(keys.filter(function(k){return dueS.indexOf(k)<0})),words=dueS.concat(rest).slice(0,5);
+  var box=$("gameBox");box.textContent="";box.appendChild(h("div",{class:"card fc"},h("span",{class:"spin"}),"이야기를 만드는 중… ("+words.join(", ")+")"));
+  ask("Write a short, fun story (90-130 words) for a Korean child (about 8) who has studied English for 3 years (CEFR A2-B1 reading level, short sentences, a little humor). Use EACH of these words at least once, naturally (plural/past forms are fine): "+words.join(", ")+".\nReturn ONLY JSON: {\"title\":\"...\",\"story\":\"...\",\"ko\":\"natural Korean translation of the whole story\",\"questions\":[{\"q\":\"simple English comprehension question\",\"a\":\"short answer\"},{\"q\":\"...\",\"a\":\"...\"}]}")
+  .then(function(s){s.words=words;store.story=s;addStars(2);renderStory(s,true)})
+  .catch(function(e){gameMenu();gameMsg(errMsg(e))});
+}
+function renderStory(s,fresh){
+  var box=$("gameBox");box.textContent="";var card=h("div",{class:"card"}),ko=h("div",{class:"sec",hidden:"hidden"},h("h3",{text:"한국어 번역"}),h("p",{text:s.ko||""}));
+  card.appendChild(h("h2",{style:"margin:0 0 4px",text:s.title||"Story"}));
+  card.appendChild(h("div",{class:"prog",text:"오늘의 단어: "+s.words.join(", ")+(fresh?"  ·  ⭐+2":"")}));
+  var p=h("p",{class:"story"});p.appendChild(highlight(s.story||"",s.words));card.appendChild(p);
+  card.appendChild(h("div",{class:"actions",style:"justify-content:flex-start"},
+    h("button",{class:"btn sm ghost",text:"🔊 읽어 주기",onclick:function(){if(tts){tts.speak(s.story,{language:"en",rate:0.9}).catch(function(){})}else speak(s.story)}}),
+    h("button",{class:"btn sm ghost",text:"🇰🇷 번역 보기/숨기기",onclick:function(){ko.hidden=!ko.hidden}})));
+  card.appendChild(ko);
+  var qs=h("div",{class:"sec"},h("h3",{text:"읽기 확인 (눌러서 정답 보기)"}));
+  (s.questions||[]).forEach(function(x){var a=h("div",{class:"prog",hidden:"hidden",text:"→ "+(x.a||"")});qs.appendChild(h("div",{class:"ex",style:"cursor:pointer",onclick:function(){a.hidden=!a.hidden}},h("div",{class:"en",text:x.q||""}),a))});
+  card.appendChild(qs);
+  card.appendChild(h("div",{class:"actions"},h("button",{class:"btn",text:"새 이야기",onclick:startStory}),backBtn()));
+  box.appendChild(card);
+}
+
+/* ---------- 알림 ---------- */
+function notiSupported(){return typeof Notification!=="undefined"}
+function renderNoti(){var s=$("notiState"),b=$("notiBtn");
+  if(!notiSupported()){s.textContent="이 화면에서는 기기 푸시 알림을 쓸 수 없어요. 앱을 열면 복습할 단어 수가 ⏰ 탭에 표시돼요.";b.hidden=true;return}
+  var p=Notification.permission;
+  s.textContent=p==="granted"?"켜짐 · 앱이 열려 있을 때 복습할 단어가 있으면 알려드려요 (앱이 닫힌 상태의 푸시는 지원하지 않아요).":p==="denied"?"브라우저에서 알림이 차단되어 있어요.":"앱을 열었을 때 복습할 단어가 있으면 알림으로 알려드려요.";
+  b.hidden=p!=="default"}
+$("notiBtn").addEventListener("click",function(){try{Promise.resolve(Notification.requestPermission()).then(function(){renderNoti();notifyDue()}).catch(renderNoti)}catch(e){renderNoti()}});
+function notifyDue(){try{var n=dueWords().length;if(n&&notiSupported()&&Notification.permission==="granted")new Notification("Lucy를 위한 영어 단어 앱",{body:"복습할 단어가 "+n+"개 있어요 ⏰"})}catch(e){}}
+
+/* ---------- 시작 ---------- */
+refreshBadges();renderDaily();
+(window.claude||{use:function(){return Promise.resolve(null)}}).use("tts").then(function(t){tts=t}).catch(function(){});
+(window.claude||{use:function(){return Promise.resolve(null)}}).use("sample").then(function(s){sample=s;if(!s)setStatus("검색 기능을 불러오지 못했어요.",true)}).catch(function(){});
+micInit();setTimeout(notifyDue,1500);
+if(dueWords().length)setStatus("⏰ 복습할 단어가 "+dueWords().length+"개 있어요. ‘복습’ 탭을 눌러 보세요!");
+})();
+</script>
+</body>
+</html>
