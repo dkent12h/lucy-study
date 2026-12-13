@@ -164,14 +164,15 @@ function fj(s){var P={"은":"는","는":"은","을":"를","를":"을","과":"와
 function makeRound(n){var keys=Object.keys(GENS),ps=[],last=null;for(var i=0;i<n;i++){var k;do{k=pick(keys)}while(k===last&&keys.length>1);last=k;var g=GENS[k](level);g.steps=g.steps.map(fj);ps.push(g)}return ps}
 
 /* ---------- 음성 ---------- */
-function stopSay(){try{if(tts)tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}speaking=false;setNow(-2)}
+function stopSay(){sayTok++;try{if(tts)tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}speaking=false;setNow(-2)}
 function setNow(i){document.querySelectorAll(".steps li").forEach(function(li,j){li.classList.toggle("now",j===i)})}
+var sayTok=0;
 function say(lines,onDone){ // lines: [{t,id}]
-  stopSay();speaking=true;var rate=store.rate;
-  function fb(){var i=0;(function nx(){if(i>=lines.length||!speaking){speaking=false;setNow(-2);onDone&&onDone();return}var ln=lines[i++];setNow(ln.id==null?-2:ln.id);
+  stopSay();speaking=true;var rate=store.rate,tok=++sayTok;function live(){return tok===sayTok}
+  function fb(){var i=0;(function nx(){if(!live())return;if(i>=lines.length||!speaking){speaking=false;setNow(-2);onDone&&onDone();return}var ln=lines[i++];setNow(ln.id==null?-2:ln.id);
     try{var u=new SpeechSynthesisUtterance(ln.t);u.lang="ko-KR";u.rate=rate;u.onend=nx;u.onerror=nx;speechSynthesis.speak(u)}catch(e){nx()}})()}
-  if(tts){try{tts.onLine(function(o){setNow(o.id==null?-2:o.id)})}catch(e){}
-    tts.speak(lines.map(function(l,i){return{text:l.t,language:"ko",rate:rate,id:l.id==null?-1:l.id}})).then(function(){speaking=false;setNow(-2);onDone&&onDone()}).catch(function(e){if(e&&(e.code==="viewer_stopped"))return;fb()})}
+  if(tts){try{tts.onLine(function(o){if(live())setNow(o.id==null?-2:o.id)})}catch(e){}
+    tts.speak(lines.map(function(l,i){return{text:l.t,language:"ko",rate:rate,id:l.id==null?-1:l.id}})).then(function(){if(!live())return;speaking=false;setNow(-2);onDone&&onDone()}).catch(function(e){if(!live())return;if(e&&(e.code==="viewer_stopped"))return;fb()})}
   else fb();
 }
 function optRead(p){return "보기는 "+p.opts.map(function(o,i){return (i+1)+"번 "+nm(o)}).join(", ")+"."}
