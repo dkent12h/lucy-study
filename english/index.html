@@ -221,18 +221,21 @@ function uniq(a){var o=[];a.forEach(function(x){if(x&&o.indexOf(x)<0)o.push(x)})
 var POSKO={noun:"명사",verb:"동사",adjective:"형용사",adverb:"부사",pronoun:"대명사",preposition:"전치사",conjunction:"접속사",interjection:"감탄사"};
 function fallbackLookup(w){
   setStatus("“"+w+"” 찾는 중…",false,true);$("result").textContent="";
-  fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(w)).then(function(r){if(!r.ok)throw new Error("nf");return r.json()}).then(function(arr){
-    var e=arr[0],m=e.meanings||[],m0=m[0]||{},defs=[],exs=[],syn=[],ant=[];
+  var tr=fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ko&dt=t&dt=bd&q="+encodeURIComponent(w)).then(function(r){return r.json()}).then(function(g){
+    var bd=g[1]||[];return{ko:(g[0]&&g[0][0]&&g[0][0][0])||"",posK:bd[0]?bd[0][0]:"",expl:bd.slice(0,3).map(function(x){return x[0]+": "+(x[1]||[]).slice(0,4).join(", ")}).join("  /  ")}
+  }).catch(function(){return fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(w)+"&langpair=en|ko").then(function(r){return r.json()}).then(function(t){return{ko:(t&&t.responseData&&t.responseData.translatedText)||"",posK:"",expl:""}}).catch(function(){return{ko:"",posK:"",expl:""}})});
+  var dc=fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(w)).then(function(r){if(!r.ok)throw new Error("nf");return r.json()});
+  Promise.all([dc,tr]).then(function(rs){
+    var arr=rs[0],t=rs[1],e=arr[0],m=(e.meanings||[]).slice();
+    m.sort(function(a,b){return (POSKO[b.partOfSpeech]===t.posK?1:0)-(POSKO[a.partOfSpeech]===t.posK?1:0)});
+    var m0=m[0]||{},defs=[],exs=[],syn=[],ant=[];
     m.forEach(function(mm){(mm.definitions||[]).forEach(function(d){if(d.definition)defs.push(d.definition);if(d.example)exs.push(d.example);(d.synonyms||[]).forEach(function(x){syn.push(x)});(d.antonyms||[]).forEach(function(x){ant.push(x)})});(mm.synonyms||[]).forEach(function(x){syn.push(x)});(mm.antonyms||[]).forEach(function(x){ant.push(x)})});
     var ph=e.phonetic||((e.phonetics||[]).filter(function(p){return p.text})[0]||{}).text||"";
-    return fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(e.word)+"&langpair=en|ko").then(function(r){return r.json()}).catch(function(){return {}}).then(function(t){
-      var ko=(t&&t.responseData&&t.responseData.translatedText)||"";
-      var d={word:String(e.word).toLowerCase(),ipa:ph,pos:POSKO[m0.partOfSpeech]||m0.partOfSpeech||"",en_def:defs[0]||"",ko_meaning:ko,ko_explain:"",examples:exs.slice(0,3).map(function(x){return{en:x,ko:""}}),synonyms:uniq(syn).slice(0,3),antonyms:uniq(ant).slice(0,3),collocations:[],forms:""};
-      var k=d.word,isNew=!store.words[k];
-      if(isNew)store.words[k]={data:d,added:Date.now(),lookups:1,stage:0,due:Date.now()+DAY*INTERVALS[0]};
-      else{store.words[k].data=d;store.words[k].lookups=(store.words[k].lookups||0)+1}
-      cur=d;addStars(isNew?1:0);setStatus(isNew?"단어장에 저장했어요 ✔ (⭐+1) 복습 알림 예정: 내일":"단어 정보를 새로 채웠어요 ✔");renderResult(d);hdr();refreshBadges();speak(d.word);
-    });
+    var d={word:String(e.word).toLowerCase(),ipa:ph,pos:t.posK||POSKO[m0.partOfSpeech]||m0.partOfSpeech||"",en_def:defs[0]||"",ko_meaning:t.ko,ko_explain:t.expl,examples:exs.slice(0,3).map(function(x){return{en:x,ko:""}}),synonyms:uniq(syn).slice(0,3),antonyms:uniq(ant).slice(0,3),collocations:[],forms:""};
+    var k=d.word,isNew=!store.words[k];
+    if(isNew)store.words[k]={data:d,added:Date.now(),lookups:1,stage:0,due:Date.now()+DAY*INTERVALS[0]};
+    else{store.words[k].data=d;store.words[k].lookups=(store.words[k].lookups||0)+1}
+    cur=d;addStars(isNew?1:0);setStatus(isNew?"단어장에 저장했어요 ✔ (⭐+1) 복습 알림 예정: 내일":"단어 정보를 새로 채웠어요 ✔");renderResult(d);hdr();refreshBadges();speak(d.word);
   }).catch(function(){setStatus("사전에서 찾지 못했어요. 철자와 인터넷 연결을 확인해 주세요.",true)});
 }
 function mkDict(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;var rec=null,pcb=null,fcb=null,scb=null;
