@@ -1,0 +1,24 @@
+{
+ "name": "Lucy 역사",
+ "short_name": "Lucy 역사",
+ "start_url": "/lucy-study/history/",
+ "scope": "/lucy-study/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#fffaf0",
+ "theme_color": "#ab47bc",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

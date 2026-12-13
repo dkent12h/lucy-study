@@ -12,6 +12,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#66bb6a">
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/lucy-study/sw.js",{scope:"/lucy-study/"}).catch(function(){})</script>
 </head>
 <body>
 <style>

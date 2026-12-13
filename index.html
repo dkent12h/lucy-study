@@ -16,7 +16,9 @@ a.c .st{margin-top:4px;font-size:14px;font-weight:800;background:rgba(255,255,25
 a.c .ck{position:absolute;right:14px;top:10px;font-size:26px}
 .en{background:#ff6b8a}.ma{background:#4f8cff}.hi{background:#b5532c}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head>
+</style><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ff8a65">
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/lucy-study/sw.js",{scope:"/lucy-study/"}).catch(function(){})</script>
+</head>
 <body><div class="w"><h1>📚 Lucy 학습 앱</h1><p class="s" id="msg">오늘은 뭐부터 해 볼까요?</p>
 <div class="top"><span id="tStreak">🔥 0일</span><span id="tStar">⭐ 0</span></div>
 <a class="c en" href="english/"><span class="i">📚</span><div><b>영어 단어</b><span class="d">단어 찾기 · 퀴즈 · 스펠링비</span><span class="st" id="sEn">⭐ 0</span></div><span class="ck" id="kEn"></span></a>
