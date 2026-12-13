@@ -53,7 +53,10 @@ var APPS=[
  {id:"calc",key:"lucy-calc-v1",name:"➕ 수학 연산"},
  {id:"hist",key:"gyuri-history-v1",name:"🏯 역사"},
  {id:"dict",key:"lucy-dictation-v1",name:"✏️ 국어 받아쓰기"},
- {id:"sci",key:"lucy-science-v1",name:"🔬 과학·생활"}];
+ {id:"sci",key:"lucy-science-v1",name:"🔬 과학·생활"},
+ {id:"path",key:"lucy-path-v1",name:"🗺️ 레벨업 길"},
+ {id:"chess",key:"lucy-chess-v1",name:"♟️ 체스"},
+ {id:"omok",key:"lucy-omok-v1",name:"⚫ 오목"}];
 var S={};APPS.forEach(function(a){S[a.id]=ld(a.key)});
 var TYPE={pattern:"수 규칙",emoji:"그림 규칙",count:"많고 적음",story:"이야기 셈",missing:"빈칸 수",chain:"순서 추리",rank:"몇 번째",odd:"다른 하나",riddle:"수수께끼",ai:"AI 문제"};
 var KN={add:"덧셈",addc:"받아올림 덧셈",sub:"뺄셈",subb:"받아내림 뺄셈",fill:"빈칸 채우기",cmp:"크기 비교",mul:"곱셈구구",div:"나눗셈",three:"세 수 계산"};
@@ -116,7 +119,7 @@ function catCard(title,s,extra){var c=card(title),cats=s.cats||{},k=Object.keys(
   else{k.sort(function(a,b){return pct(cats[a][0],cats[a][1])-pct(cats[b][0],cats[b][1])}).forEach(function(n){bar(c,n,cats[n][0],cats[n][1])})}
   if(s.eras&&Object.keys(s.eras).length){c.appendChild(el("h2","","시대별")).style.marginTop="12px";Object.keys(s.eras).sort(function(a,b){return pct(s.eras[a][0],s.eras[a][1])-pct(s.eras[b][0],s.eras[b][1])}).forEach(function(n){bar(c,n,s.eras[n][0],s.eras[n][1])})}
   var wn=Object.keys(s.wrong||{});if(wn.length){var d=el("details");d.appendChild(el("summary","","틀린 "+(extra||"문제")+" "+wn.length+"개 보기"));wn.slice(0,30).forEach(function(w){d.appendChild(el("div","hint","· "+w.replace(/^sp:/,"")))});c.appendChild(d)}}
-catCard("✏️ 국어 받아쓰기",S.dict,"항목");catCard("🏯 역사",S.hist);catCard("🔬 과학·생활",S.sci);
+catCard("✏️ 국어 받아쓰기",S.dict,"항목");catCard("🏯 역사",S.hist);catCard("🔬 과학·생활",S.sci);catCard("🗺️ 레벨업 길 (영어·한글·수학)",S.path);catCard("♟️ 체스 · ⚫ 오목 (컴퓨터 대결 결과)",{cats:Object.assign({},S.chess.cats||{},S.omok.cats||{})});
 $out.appendChild(el("div","sub","별과 불꽃은 하루 100개, 1000개마다 얻어요 🔥"));
 </script>
 </body>

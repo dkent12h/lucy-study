@@ -14,30 +14,33 @@ a.c:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.18)}
 a.c .i{font-size:52px;line-height:1}a.c b{display:block;font-size:24px}a.c span.d{display:block;font-size:14px;opacity:.92}
 a.c .st{margin-top:4px;font-size:14px;font-weight:800;background:rgba(255,255,255,.25);display:inline-block;border-radius:14px;padding:1px 10px}
 a.c .ck{position:absolute;right:14px;top:10px;font-size:26px}
-.di{background:#e6862b}.ca{background:#2563eb}.sc{background:#2e9d73}.en{background:#ff6b8a}.ma{background:#4f8cff}.hi{background:#b5532c}
+.di{background:#e6862b}.ca{background:#2563eb}.sc{background:#2e9d73}.en{background:#ff6b8a}.ma{background:#4f8cff}.hi{background:#b5532c}.pa{background:#58a700}.ch{background:#8b5a2b}.om{background:#444}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ff8a65">
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/lucy-study/sw.js",{scope:"/lucy-study/"}).catch(function(){})</script>
 </head>
 <body><div class="w"><h1>📚 Lucy 학습 앱</h1><p class="s" id="msg">오늘은 뭐부터 해 볼까요?</p>
 <div class="top"><span id="tStreak">🔥 0일</span><span id="tStar">⭐ 0</span></div>
+<a class="c pa" href="path/"><span class="i">🗺️</span><div><b>레벨업 길</b><span class="d">듀오링고처럼 · 영어 한글 수학 · 광고 없음</span><span class="st" id="sPa">⭐ 0</span></div><span class="ck" id="kPa"></span></a>
 <a class="c en" href="english/"><span class="i">📚</span><div><b>영어 단어</b><span class="d">단어 찾기 · 퀴즈 · 스펠링비</span><span class="st" id="sEn">⭐ 0</span></div><span class="ck" id="kEn"></span></a>
 <a class="c ma" href="math/"><span class="i">🧩</span><div><b>수학 사고력</b><span class="d">문제 풀고 음성 풀이 듣기</span><span class="st" id="sMa">⭐ 0</span></div><span class="ck" id="kMa"></span></a>
 <a class="c hi" href="history/"><span class="i">🏯</span><div><b>역사 탐험대</b><span class="d">인물 · 사건 · 유적 퀴즈</span><span class="st" id="sHi">⭐ 0</span></div><span class="ck" id="kHi"></span></a>
 <a class="c di" href="dictation/"><span class="i">✏️</span><div><b>국어 받아쓰기</b><span class="d">듣고 쓰기 · 맞춤법 고르기</span><span class="st" id="sDi">⭐ 0</span></div><span class="ck" id="kDi"></span></a>
 <a class="c ca" href="calc/"><span class="i">➕</span><div><b>수학 연산 놀이</b><span class="d">더하기·빼기·구구단 · 60초 챌린지</span><span class="st" id="sCa">⭐ 0</span></div><span class="ck" id="kCa"></span></a>
 <a class="c sc" href="science/"><span class="i">🔬</span><div><b>과학·생활 퀴즈</b><span class="d">사진과 함께 보는 과학 퀴즈</span><span class="st" id="sSc">⭐ 0</span></div><span class="ck" id="kSc"></span></a>
+<a class="c ch" href="chess/"><span class="i">♟️</span><div><b>체스</b><span class="d">컴퓨터와 대결 · 말 움직임 배우기</span><span class="st" id="sCh">⭐ 0</span></div><span class="ck" id="kCh"></span></a>
+<a class="c om" href="omok/"><span class="i">⚪</span><div><b>오목</b><span class="d">컴퓨터와 대결 · 둘이서 하기</span><span class="st" id="sOm">⭐ 0</span></div><span class="ck" id="kOm"></span></a>
 <a class="c st" href="stats/" style="background:#5b6cf0;min-height:84px"><span class="i">📊</span><div><b>학습 통계</b><span class="d">정답률 · 약한 유형 · 불꽃</span></div></a>
 </div>
 <script>
 (function(){
 function ld(k){try{var s=JSON.parse(localStorage.getItem(k)||"{}");return s&&typeof s==="object"?s:{}}catch(e){return {}}}
 function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
-var A=[["gyuri-vocab-v1","sEn","kEn"],["gyuri-think-v1","sMa","kMa"],["gyuri-history-v1","sHi","kHi"],["lucy-dictation-v1","sDi","kDi"],["lucy-calc-v1","sCa","kCa"],["lucy-science-v1","sSc","kSc"]],tot=0,all={},t=ymd(new Date()),done=0;
+var A=[["gyuri-vocab-v1","sEn","kEn"],["gyuri-think-v1","sMa","kMa"],["gyuri-history-v1","sHi","kHi"],["lucy-dictation-v1","sDi","kDi"],["lucy-calc-v1","sCa","kCa"],["lucy-science-v1","sSc","kSc"],["lucy-path-v1","sPa","kPa"],["lucy-chess-v1","sCh","kCh"],["lucy-omok-v1","sOm","kOm"]],tot=0,all={},t=ymd(new Date()),done=0;
 A.forEach(function(a){var s=ld(a[0]),st=s.stars||0,sdv=(s.sd||{})[t]||0,msv=Math.floor(st/1000);tot+=st;document.getElementById(a[1]).textContent="⭐ "+st+(sdv>=100?" 🔥오늘":"")+(msv?" 🔥×"+msv:"");
   (s.days||[]).forEach(function(d){all[d]=1});if((s.days||[]).indexOf(t)>=0){document.getElementById(a[2]).textContent="✅";done++}});
 var d=new Date(),n=0;if(!all[ymd(d)])d.setDate(d.getDate()-1);while(all[ymd(d)]){n++;d.setDate(d.getDate()-1)}
 document.getElementById("tStreak").textContent="🔥 "+n+"일";document.getElementById("tStar").textContent="⭐ "+tot;
-document.getElementById("msg").textContent=done===6?"오늘 여섯 가지를 모두 했어요! 대단해요 🎉":done?"오늘 "+done+"개 했어요. 하나 더 해 볼까요?":"오늘은 뭐부터 해 볼까요?";
+document.getElementById("msg").textContent=done===A.length?"오늘 모든 앱을 다 했어요! 대단해요 🎉":done?"오늘 "+done+"개 했어요. 하나 더 해 볼까요?":"오늘은 뭐부터 해 볼까요?";
 })();
 </script></body></html>
