@@ -15,6 +15,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-app
 </head>
 <body>
 <style>
+.homebtn{position:fixed;left:10px;top:10px;z-index:30;width:46px;height:46px;border-radius:50%;background:var(--card,#fff);border:2px solid var(--line,#ddd);display:flex;align-items:center;justify-content:center;font-size:22px;text-decoration:none;box-shadow:0 2px 8px #0002}
 .wrap{max-width:720px;margin:0 auto;padding:16px 16px 80px}
 header{text-align:center;padding:6px 0 10px}
 header h1{margin:0;font-size:24px}header h1 span{color:var(--pri)}
@@ -51,6 +52,7 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
 [hidden]{display:none!important}
 </style>
 
+<a class="homebtn" href="../" aria-label="처음으로" title="처음으로">🏠</a>
 <div class="wrap">
   <header>
     <h1>🏯 <span>Lucy</span> 역사 탐험대</h1>
@@ -121,8 +123,8 @@ var BANK=[
 var ORDER=[{n:"고조선",r:1,d:"단군왕검이 세웠다고 전해져요."},{n:"삼국 시대 (고구려·백제·신라)",r:2,d:"세 나라가 힘을 겨루던 때예요."},{n:"통일신라와 발해",r:3,d:"신라는 삼국을 통일하고 북쪽에는 발해가 있었어요."},{n:"고려",r:4,d:"왕건이 세운 나라예요."},{n:"조선",r:5,d:"이성계가 세우고 한글을 만들었어요."},{n:"대한민국",r:6,d:"광복 후 1948년에 정부가 세워졌어요."}];
 var BADGES=[[120,"👑 역사왕"],[60,"🏯 역사 박사"],[20,"🧭 역사 탐험가"],[0,"🌱 역사 새싹"]];
 
-function load(){var s;try{s=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){s={}}if(!s||typeof s!=="object")s={};s.stars=s.stars||0;s.right=s.right||0;s.total=s.total||0;s.wrong=s.wrong||{};s.auto=s.auto!==false;return s}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+function load(){var s;try{s=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){s={}}if(!s||typeof s!=="object")s={};s.stars=s.stars||0;s.right=s.right||0;s.total=s.total||0;s.wrong=s.wrong||{};s.days=s.days||[];s.auto=s.auto!==false;return s}
+function save(){try{var d=new Date(),t=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);if(store.days.indexOf(t)<0)store.days.push(t);if(store.days.length>400)store.days=store.days.slice(-400);localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
 function $(id){return document.getElementById(id)}
 function h(tag,props){var e=document.createElement(tag);props=props||{};for(var k in props){if(k==="class")e.className=props[k];else if(k==="text")e.textContent=props[k];else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),props[k]);else e.setAttribute(k,props[k])}
   for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null)continue;e.appendChild(typeof c==="string"?document.createTextNode(c):c)}return e}

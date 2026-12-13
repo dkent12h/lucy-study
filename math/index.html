@@ -15,6 +15,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-app
 </head>
 <body>
 <style>
+.homebtn{position:fixed;left:10px;top:10px;z-index:30;width:46px;height:46px;border-radius:50%;background:var(--card,#fff);border:2px solid var(--line,#ddd);display:flex;align-items:center;justify-content:center;font-size:22px;text-decoration:none;box-shadow:0 2px 8px #0002}
 .wrap{max-width:720px;margin:0 auto;padding:16px 16px 80px}
 header{text-align:center;padding:6px 0 10px}
 header h1{margin:0;font-size:24px}header h1 span{color:var(--pri)}
@@ -52,6 +53,7 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
 [hidden]{display:none!important}
 </style>
 
+<a class="homebtn" href="../" aria-label="처음으로" title="처음으로">🏠</a>
 <div class="wrap">
   <header>
     <h1>🧩 <span>Lucy</span> 사고력 놀이터</h1>
@@ -72,8 +74,8 @@ var TYPE={pattern:"수 규칙",emoji:"그림 규칙",count:"많고 적음",story
 var EMO={"🍎":"사과","🍌":"바나나","🍇":"포도","🍓":"딸기","🐶":"강아지","🐱":"고양이","🐰":"토끼","🐸":"개구리","⭐":"별","🌙":"달","🔴":"빨간 동그라미","🔵":"파란 동그라미","🟢":"초록 동그라미","🟡":"노란 동그라미","🍪":"쿠키","🎈":"풍선","✏️":"연필","🟠":"주황 동그라미","🟣":"보라 동그라미"};
 var POOL=["🍎","🍌","🍇","🍓","🐶","🐱","🐰","🐸","⭐","🌙","🔴","🔵","🟢","🟡"];
 
-function load(){var s;try{s=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){s={}}if(!s||typeof s!=="object")s={};s.stars=s.stars||0;s.solved=s.solved||0;s.right=s.right||0;s.types=s.types||{};s.auto=s.auto!==false;s.rate=s.rate||0.95;return s}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+function load(){var s;try{s=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){s={}}if(!s||typeof s!=="object")s={};s.stars=s.stars||0;s.solved=s.solved||0;s.right=s.right||0;s.types=s.types||{};s.days=s.days||[];s.auto=s.auto!==false;s.rate=s.rate||0.95;return s}
+function save(){try{var d=new Date(),t=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);if(store.days.indexOf(t)<0)store.days.push(t);if(store.days.length>400)store.days=store.days.slice(-400);localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
 function $(id){return document.getElementById(id)}
 function h(tag,props){var e=document.createElement(tag);props=props||{};for(var k in props){if(k==="class")e.className=props[k];else if(k==="text")e.textContent=props[k];else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),props[k]);else e.setAttribute(k,props[k])}
   for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null)continue;e.appendChild(typeof c==="string"?document.createTextNode(c):c)}return e}
