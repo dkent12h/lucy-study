@@ -59,7 +59,7 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
 <div class="wrap">
   <header>
     <h1>🧩 <span>Lucy</span> 사고력 놀이터</h1>
-    <p>초등 1학년 · 풀고 나면 선생님처럼 풀이를 말로 알려줘요</p>
+    <p id="hsub">초등 1학년 · 풀고 나면 선생님처럼 풀이를 말로 알려줘요</p>
     <div class="stats"><span id="sStar">⭐ 0</span><span id="sSolved">✅ 0문제</span><span id="sAcc">🎯 -</span></div>
   </header>
   <div id="box"></div>
@@ -70,15 +70,16 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
 (function(){
 "use strict";
 var KEY="gyuri-think-v1";
-var store=load(),tts=null,sample=null,round=null,level=2,speaking=false,curLines=[];
+var store=load(),tts=null,sample=null,round=null,level=2,GR=(store.gr===2?2:1),speaking=false,curLines=[];
 var NAMES={t:"사고력 놀이터"};
 var TYPE={pattern:"수 규칙",emoji:"그림 규칙",count:"많고 적음",story:"이야기 셈",missing:"빈칸 수",chain:"순서 추리",rank:"몇 번째",odd:"다른 하나",riddle:"수수께끼",ai:"AI 문제"};
 var EMO={"🍎":"사과","🍌":"바나나","🍇":"포도","🍓":"딸기","🐶":"강아지","🐱":"고양이","🐰":"토끼","🐸":"개구리","⭐":"별","🌙":"달","🔴":"빨간 동그라미","🔵":"파란 동그라미","🟢":"초록 동그라미","🟡":"노란 동그라미","🍪":"쿠키","🎈":"풍선","✏️":"연필","🟠":"주황 동그라미","🟣":"보라 동그라미"};
 var POOL=["🍎","🍌","🍇","🍓","🐶","🐱","🐰","🐸","⭐","🌙","🔴","🔵","🟢","🟡"];
 
-function load(){var s;try{s=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){s={}}if(!s||typeof s!=="object")s={};s.stars=s.stars||0;s.solved=s.solved||0;s.right=s.right||0;s.types=s.types||{};s.days=s.days||[];s.auto=s.auto!==false;s.rate=s.rate||0.95;return s}
-function save(){try{var d=new Date(),t=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);if(store.days.indexOf(t)<0)store.days.push(t);if(store.days.length>400)store.days=store.days.slice(-400);localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+function load(){var s;try{s=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){s={}}if(!s||typeof s!=="object")s={};s.stars=s.stars||0;s.solved=s.solved||0;s.right=s.right||0;s.types=s.types||{};s.days=s.days||[];s.auto=s.auto!==false;s.rate=s.rate||0.95;s.gr=s.gr===2?2:1;s.gt=s.gt||{};s.lvs=s.lvs||{};s.log=s.log||{};return s}
+function save(){try{flSync(store,"sStar");if(store.log){var ks=Object.keys(store.log).sort();while(ks.length>60)delete store.log[ks.shift()]}var d=new Date(),t=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);if(store.days.indexOf(t)<0)store.days.push(t);if(store.days.length>400)store.days=store.days.slice(-400);localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
 function $(id){return document.getElementById(id)}
+function ymdS(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function h(tag,props){var e=document.createElement(tag);props=props||{};for(var k in props){if(k==="class")e.className=props[k];else if(k==="text")e.textContent=props[k];else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),props[k]);else e.setAttribute(k,props[k])}
   for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null)continue;e.appendChild(typeof c==="string"?document.createTextNode(c):c)}return e}
 function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
@@ -94,9 +95,9 @@ function numOpts(c){var s={},o=[c],d=shuffle([-3,-2,-1,1,2,3,4]);for(var i=0;i<d
 /* ---------- 문제 만들기 ---------- */
 function gPattern(L){
   var kind=(L===3&&Math.random()<0.5)?"alt":(L>1&&Math.random()<0.35?"down":"up"),seq=[],d,a,b,i;
-  if(kind==="alt"){a=pick([1,2]);b=a===1?2:1;if(Math.random()<.5){i=a;a=b;b=i}seq=[rnd(1,6)];for(i=1;i<6;i++)seq.push(seq[i-1]+(i%2?a:b))}
-  else if(kind==="up"){d=L===1?pick([1,2]):pick([2,3,4,5,10]);seq=[rnd(1,L===1?5:10)];for(i=1;i<5;i++)seq.push(seq[i-1]+d)}
-  else{d=pick([1,2,3]);seq=[rnd(14,22)];for(i=1;i<5;i++)seq.push(seq[i-1]-d)}
+  if(kind==="alt"){a=GR===2?pick([2,3,5,10]):pick([1,2]);b=GR===2?pick([1,2,3,4]):(a===1?2:1);if(Math.random()<.5){i=a;a=b;b=i}seq=[rnd(1,GR===2?20:6)];for(i=1;i<6;i++)seq.push(seq[i-1]+(i%2?a:b))}
+  else if(kind==="up"){d=GR===2?pick(L===1?[2,5,10]:[3,4,5,6,10]):(L===1?pick([1,2]):pick([2,3,4,5,10]));seq=[rnd(1,GR===2?(L===1?20:40):(L===1?5:10))];for(i=1;i<5;i++)seq.push(seq[i-1]+d)}
+  else{d=GR===2?pick([3,4,5,6]):pick([1,2,3]);seq=[GR===2?rnd(40,70):rnd(14,22)];for(i=1;i<5;i++)seq.push(seq[i-1]-d)}
   var bl=kind==="alt"||L===1?seq.length-1:pick([3,4]),y=seq[bl],shown=seq.map(function(v,j){return j===bl?"□":v}),rd=seq.map(function(v,j){return j===bl?"빈칸":v}).join(", ");
   var st=["수를 차례로 읽어요. "+rd+".",""],o=numOpts(y),prev=seq[bl-1],after=seq[bl+1];
   if(kind==="alt"){st[1]=seq[0]+"에서 "+seq[1]+"로 "+(seq[1]-seq[0])+"만큼 늘었고, "+seq[1]+"에서 "+seq[2]+"로는 "+(seq[2]-seq[1])+"만큼 늘었어요. 이렇게 "+(seq[1]-seq[0])+"과 "+(seq[2]-seq[1])+"씩 번갈아 늘어나는 규칙이에요.";
@@ -112,7 +113,7 @@ function gEmoji(L){
   return{type:"emoji",q:"규칙을 찾아 ?에 들어갈 그림을 골라요.",vis:seq.join(" ")+" ❓",read:"그림을 차례로 말해 줄게요. "+names+", 그리고 물음표. 물음표에 들어갈 그림을 골라요.",opts:opts,ans:opts.indexOf(ans),emo:1,hint:"똑같은 순서로 되풀이되는 묶음을 찾아보세요.",
     steps:["그림을 처음부터 차례로 말해 볼게요. "+names+".","같은 순서가 계속 되풀이돼요. 되풀이되는 묶음은 "+unit.map(nm).join(", ")+"이에요.","마지막으로 나온 그림은 묶음의 "+(last+1)+"번째예요.","그러면 다음 차례는 "+(ai===0?"다시 처음으로 돌아가서 ":"")+"묶음의 "+(ai+1)+"번째, "+nm(ans)+"이에요.","정답은 "+nm(ans)+"이에요."]}}
 function gCount(L){
-  var p=shuffle(POOL),A=p[0],B=p[1],hi=L===1?8:L===2?11:14,a=rnd(2,hi),b=rnd(2,hi);while(b===a)b=rnd(2,hi);
+  var p=shuffle(POOL),A=p[0],B=p[1],hi=GR===2?(L===1?15:L===2?20:25):(L===1?8:L===2?11:14),a=rnd(2,hi),b=rnd(2,hi);while(b===a)b=rnd(2,hi);
   var rowA=Array(a+1).join(A+" "),rowB=Array(b+1).join(B+" "),vis=rowA.trim()+"\n"+rowB.trim(),kind=pick(L===1?["more","total"]:["more","diff","total"]);
   var base=function(q,rd,o,an,st,hint){return{type:"count",q:q,vis:vis,read:rd,opts:o.opts||o,ans:o.ans!=null?o.ans:an,emo:o.emo,hint:hint,steps:st}};
   var rdv="위 줄에는 "+nm(A)+" "+a+"개, 아래 줄에는 "+nm(B)+" "+b+"개가 있어요. ";
@@ -121,29 +122,31 @@ function gCount(L){
   var t=a+b,o2=numOpts(t);return base("모두 몇 개일까요?",rdv+"모두 몇 개일까요?",o2,0,["위 줄은 "+a+"개, 아래 줄은 "+b+"개예요.","모두 합치려면 더해요.",a+" 더하기 "+b+"는 "+t+"이에요.","정답은 "+t+"개예요."],"두 줄을 합쳐 보세요.")}
 var ITEMS=[{n:"사과",o:"사과를",u:"개",uo:"개를"},{n:"연필",o:"연필을",u:"자루",uo:"자루를"},{n:"풍선",o:"풍선을",u:"개",uo:"개를"},{n:"쿠키",o:"쿠키를",u:"개",uo:"개를"},{n:"스티커",o:"스티커를",u:"장",uo:"장을"}],WHO=["민준이는","서윤이는","하준이는","지우는","도윤이는","수아는"];
 function gStory(L){
-  var it=pick(ITEMS),w=pick(WHO),a=rnd(3,L===1?7:L===2?10:12),b=rnd(1,L===1?3:5),c=rnd(1,Math.min(4,a)),op=L===1?pick(["add","sub"]):pick(["add","sub","mix"]),q,st,y,rd;
+  var it=pick(ITEMS),w=pick(WHO),a=GR===2?rnd(12,L===1?40:L===2?65:90):rnd(3,L===1?7:L===2?10:12),b=GR===2?rnd(3,L===1?15:L===2?25:35):rnd(1,L===1?3:5),c=GR===2?rnd(2,Math.min(20,a-1)):rnd(1,Math.min(4,a)),op=GR===2?pick(L===1?["add","sub","mul"]:["add","sub","mix","mul"]):(L===1?pick(["add","sub"]):pick(["add","sub","mix"])),q,st,y,rd;
   if(op==="add"){y=a+b;q=w+" "+it.o+" "+a+it.u+" 가지고 있어요. 친구가 "+b+it.uo+" 더 주었어요. 모두 몇 "+it.u+"일까요?";
     st=["처음에 "+a+it.u+" 있었어요.","친구가 "+b+it.uo+" 더 주었어요. ‘더 주었다’는 말은 더하기라는 뜻이에요.",a+" 더하기 "+b+"는 "+y+"이에요.","정답은 "+y+it.u+"예요."]}
   else if(op==="sub"){y=a-Math.min(b,a-1);var bb=Math.min(b,a-1);q=w+" "+it.o+" "+a+it.u+" 가지고 있어요. 동생에게 "+bb+it.uo+" 주었어요. 남은 "+it.n+"는 몇 "+it.u+"일까요?";
     st=["처음에 "+a+it.u+" 있었어요.","동생에게 "+bb+it.uo+" 주었어요. ‘주었다’는 내 것이 줄어든다는 뜻이니까 빼기예요.",a+" 빼기 "+bb+"는 "+y+"이에요.","정답은 "+y+it.u+"예요."]}
+  else if(op==="mul"){var mn=rnd(2,5),mm=rnd(2,L===3?9:5);y=mn*mm;q=w+" 한 접시에 "+it.n+" "+mn+it.uo.replace("를","")+(/장$/.test(it.u)?"씩":"씩")+" 담아요. "+mm+"접시에 담으면 모두 몇 "+it.u+"일까요?";
+    st=["한 접시에 "+mn+it.u+"씩이에요.",mm+"접시이니까 "+mn+"을 "+mm+"번 더해요. "+Array.apply(null,Array(mm)).map(function(){return mn}).join(" + ")+" = "+y+"이에요.","같은 수를 여러 번 더하는 것을 곱셈이라고 해요. "+mn+" 곱하기 "+mm+"은 "+y+"이에요.","정답은 "+y+it.u+"예요."]}
   else{y=a+b-c;q=w+" "+it.o+" "+a+it.u+" 가지고 있어요. 친구가 "+b+it.uo+" 더 주었고, 그다음 "+c+it.uo+" 먹었어요. 지금 남은 것은 몇 "+it.u+"일까요?";
     st=["처음에 "+a+it.u+" 있었어요.","먼저 친구가 "+b+it.uo+" 더 주었으니 더해요. "+a+" 더하기 "+b+"는 "+(a+b)+"이에요.","그다음 "+c+it.uo+" 먹었으니 빼요. "+(a+b)+" 빼기 "+c+"는 "+y+"이에요.","정답은 "+y+it.u+"예요."]}
   var o=numOpts(y);return{type:"story",q:q,vis:"",read:q,opts:o.opts,ans:o.ans,hint:"‘더’가 나오면 더하기, ‘주었다·먹었다’가 나오면 빼기예요.",steps:st}}
 function gMissing(L){
-  var c=rnd(5,L===1?10:L===2?15:20),b=rnd(1,c-1),a=c-b,swap=Math.random()<.5,o=numOpts(a),form=swap?"□ + "+b+" = "+c:b+" + □ = "+c,rf=swap?"빈칸 더하기 "+b+"은 "+c:b+" 더하기 빈칸은 "+c;
+  var c=GR===2?rnd(30,L===1?60:L===2?85:99):rnd(5,L===1?10:L===2?15:20),b=GR===2?rnd(10,c-10):rnd(1,c-1),a=c-b,swap=Math.random()<.5,o=numOpts(a),form=swap?"□ + "+b+" = "+c:b+" + □ = "+c,rf=swap?"빈칸 더하기 "+b+"은 "+c:b+" 더하기 빈칸은 "+c;
   return{type:"missing",q:"□에 알맞은 수를 골라요.",vis:form,visNum:1,read:rf+". 빈칸에 알맞은 수는 무엇일까요?",opts:o.opts,ans:o.ans,hint:"전체에서 아는 수를 빼면 빈칸을 알 수 있어요.",
     steps:[rf+"이에요.",c+"은 "+b+"과 어떤 수를 더한 수예요. 그래서 전체 "+c+"에서 아는 수 "+b+"을 빼면 빈칸을 찾을 수 있어요.",c+" 빼기 "+b+"는 "+a+"이에요.","확인해 볼게요. "+a+" 더하기 "+b+"는 "+c+"이 맞아요.","정답은 "+a+"이에요."]}}
 function gChain(L){
-  var an=shuffle(["토끼","거북이","달팽이","강아지","고양이","코끼리","기린","사자","곰","호랑이","원숭이"]),k=L===3?4:3,s=an.slice(0,k),at=pick([{v:"빨라요",hi:"가장 빠른",lo:"가장 느린",o:"빠른"},{v:"커요",hi:"가장 큰",lo:"가장 작은",o:"큰"},{v:"무거워요",hi:"가장 무거운",lo:"가장 가벼운",o:"무거운"}]);
+  var an=shuffle(["토끼","거북이","달팽이","강아지","고양이","코끼리","기린","사자","곰","호랑이","원숭이"]),k=(L===3||(GR===2&&L===2))?4:3,s=an.slice(0,k),at=pick([{v:"빨라요",hi:"가장 빠른",lo:"가장 느린",o:"빠른"},{v:"커요",hi:"가장 큰",lo:"가장 작은",o:"큰"},{v:"무거워요",hi:"가장 무거운",lo:"가장 가벼운",o:"무거운"}]);
   var sts=[],i;for(i=0;i<k-1;i++)sts.push(topic(s[i])+" "+s[i+1]+"보다 "+at.v+".");var shown=shuffle(sts),askHi=Math.random()<.5,ans=askHi?s[0]:s[k-1],opts=shuffle(an.slice(0,4)),q=shown.join(" ")+" "+(askHi?at.hi:at.lo)+" 동물은 누구일까요?";
   return{type:"chain",q:q,vis:"",read:q,opts:opts,ans:opts.indexOf(ans),hint:"문장을 하나씩 이어서 순서대로 줄을 세워 보세요.",
     steps:["문장을 하나씩 정리해요. "+sts.join(" "),at.o+" 순서대로 줄을 세우면 "+s.join(", ")+" 순서예요.",askHi?"맨 앞이 "+at.hi+" 동물이에요. 맨 앞은 "+s[0]+"이에요.":"맨 뒤가 "+at.lo+" 동물이에요. 맨 뒤는 "+s[k-1]+"이에요.","정답은 "+ans+"예요."]}}
 function gRank(L){
-  var w=pick(WHO),mx=L===1?3:L===2?5:7,l=rnd(2,mx),r=rnd(2,mx),y=l+r-1,o=numOpts(y),q=w+" 줄을 서 있어요. 왼쪽에서 "+l+"번째, 오른쪽에서 "+r+"번째예요. 줄을 선 사람은 모두 몇 명일까요?";
+  var w=pick(WHO),mx=GR===2?(L===1?6:L===2?9:12):(L===1?3:L===2?5:7),l=rnd(2,mx),r=rnd(2,mx),y=l+r-1,o=numOpts(y),q=w+" 줄을 서 있어요. 왼쪽에서 "+l+"번째, 오른쪽에서 "+r+"번째예요. 줄을 선 사람은 모두 몇 명일까요?";
   return{type:"rank",q:q,vis:"",read:q,opts:o.opts.map(function(v){return v+"명"}),ans:o.ans,hint:"자기 자신을 두 번 세지 않게 조심하세요.",
     steps:["왼쪽에서 "+l+"번째이면 앞에 "+(l-1)+"명이 있어요.","오른쪽에서 "+r+"번째이면 뒤에 "+(r-1)+"명이 있어요.","앞 "+(l-1)+"명, 나 1명, 뒤 "+(r-1)+"명을 모두 더해요. "+(l-1)+" 더하기 1 더하기 "+(r-1)+"은 "+y+"이에요.","정답은 "+y+"명이에요."]}}
 function gOdd(L){
-  var pairs=L===1?[["🐶","🐱"],["🍎","🍌"],["⭐","🌙"]]:[["🔴","🟠"],["🔵","🟣"],["🟢","🟡"]],pr=pick(pairs),n=L===3?6:5,p=rnd(0,n-1),m=Math.random()<.5,seq=[],i;
+  var pairs=L===1?[["🐶","🐱"],["🍎","🍌"],["⭐","🌙"]]:[["🔴","🟠"],["🔵","🟣"],["🟢","🟡"]],pr=pick(pairs),n=GR===2?(L===3?7:6):(L===3?6:5),p=rnd(0,n-1),m=Math.random()<.5,seq=[],i;
   for(i=0;i<n;i++)seq.push(i===p?pr[m?1:0]:pr[m?0:1]);var main=pr[m?0:1],odd=pr[m?1:0],ps=[p],rest=shuffle([0,1,2,3,4,5].filter(function(v){return v<n&&v!==p}));while(ps.length<4)ps.push(rest.shift());ps=shuffle(ps);
   return{type:"odd",q:"다른 하나는 몇 번째일까요?",vis:seq.join(" "),read:"그림을 왼쪽부터 말해 줄게요. "+seq.map(nm).join(", ")+". 다른 하나는 몇 번째일까요?",opts:ps.map(function(v){return (v+1)+"번째"}),ans:ps.indexOf(p),hint:"왼쪽부터 하나씩 짚으면서 살펴보세요.",
     steps:["왼쪽부터 하나씩 볼게요. "+seq.map(nm).join(", ")+".","대부분은 "+nm(main)+"예요.",(p+1)+"번째만 "+nm(odd)+"이라서 달라요.","정답은 "+(p+1)+"번째예요."]}}
@@ -155,7 +158,16 @@ var RID=[
  {L:2,q:"저는 5와 7 사이에 있는 수예요. 저는 몇일까요?",o:["4","6","8","9"],a:1,s:["수를 차례로 세어 봐요. 5, 6, 7.","5와 7 사이에는 6이 있어요.","정답은 6이에요."]},
  {L:3,q:"저는 짝수이고, 7보다 크고 10보다 작아요. 저는 몇일까요?",o:["8","9","10","7"],a:0,s:["7보다 크고 10보다 작은 수는 8과 9예요.","짝수는 둘씩 짝을 지을 수 있는 수예요. 8은 짝수이고 9는 홀수예요.","그래서 두 조건에 모두 맞는 수는 8이에요.","정답은 8이에요."]},
  {L:3,q:"3, 6, 9처럼 3씩 커지는 수 중에서 10보다 작은 가장 큰 수는 무엇일까요?",o:["9","10","12","6"],a:0,s:["3씩 뛰어 세어 볼게요. 3, 6, 9, 12.","12는 10보다 커요. 10보다 작은 수는 3, 6, 9예요.","그중 가장 큰 수는 9예요.","정답은 9예요."]}];
-function gRiddle(L){var c=RID.filter(function(r){return r.L<=L&&r.L>=Math.max(1,L-1)}),r=pick(c.length?c:RID),op=shuffle(r.o.map(function(t,i){return{t:t,c:i===r.a}}));
+
+RID.push(
+ {G:2,L:3,q:"저는 두 자리 수예요. 십의 자리 숫자는 4이고, 일의 자리 숫자는 십의 자리 숫자보다 2 커요. 저는 몇일까요?",o:["46","44","64","42"],a:0,s:["두 자리 수는 십의 자리 숫자와 일의 자리 숫자로 이루어져 있어요.","십의 자리 숫자는 4예요.","일의 자리 숫자는 4보다 2 큰 수예요. 4 더하기 2는 6이에요.","십의 자리가 4, 일의 자리가 6이니까 저는 46이에요."]},
+ {G:2,L:3,q:"저는 30보다 크고 33보다 작은 수 중에서 홀수예요. 저는 몇일까요?",o:["31","32","33","30"],a:0,s:["30보다 크고 33보다 작은 수는 31과 32예요.","홀수는 둘씩 짝을 지을 수 없는 수예요. 31은 홀수이고 32는 짝수예요.","그래서 저는 31이에요."]},
+ {G:2,L:2,q:"저는 10씩 뛰어 세면 20, 30, 40이 되는 수 중에서 25보다 크고 35보다 작아요. 저는 몇일까요?",o:["20","30","40","25"],a:1,s:["10씩 뛰어 세면 10, 20, 30, 40이에요.","25보다 크고 35보다 작은 수는 30이에요.","정답은 30이에요."]},
+ {G:2,L:2,q:"저는 3단 곱셈구구의 답이에요. 20보다 크고 22보다 작아요. 저는 몇일까요?",o:["21","24","18","27"],a:0,s:["3단을 외워 볼게요. 3, 6, 9, 12, 15, 18, 21, 24, 27이에요.","20보다 크고 22보다 작은 수는 21이에요.","3 곱하기 7이 21이에요. 정답은 21이에요."]},
+ {G:2,L:1,q:"저는 한 묶음에 5개씩 4묶음이에요. 저는 모두 몇 개일까요?",o:["20","9","25","15"],a:0,s:["5개씩 4묶음이니까 5를 4번 더해요.","5, 10, 15, 20이에요.","정답은 20이에요."]},
+ {G:2,L:1,q:"저는 두 자리 수 중에서 가장 큰 수예요. 저는 몇일까요?",o:["99","90","100","98"],a:0,s:["두 자리 수는 10부터 99까지예요.","그중 가장 큰 수는 99예요.","100은 세 자리 수예요. 정답은 99예요."]}
+);
+function gRiddle(L){var c=RID.filter(function(r){return (r.G||1)===GR&&r.L<=L&&r.L>=Math.max(1,L-1)}),r=pick(c.length?c:RID.filter(function(r){return (r.G||1)===GR})),op=shuffle(r.o.map(function(t,i){return{t:t,c:i===r.a}}));
   return{type:"riddle",q:r.q,vis:"",read:r.q,opts:op.map(function(x){return x.t}),ans:op.findIndex(function(x){return x.c}),hint:"단서를 하나씩 모아서 보기와 맞춰 보세요.",steps:r.s}}
 var GENS={pattern:gPattern,emoji:gEmoji,count:gCount,story:gStory,missing:gMissing,chain:gChain,rank:gRank,odd:gOdd,riddle:gRiddle};
 function fj(s){var P={"은":"는","는":"은","을":"를","를":"을","과":"와","와":"과","이에요":"예요","예요":"이에요"};
@@ -180,8 +192,9 @@ function optRead(p){return "보기는 "+p.opts.map(function(o,i){return (i+1)+"�
 /* ---------- 화면 ---------- */
 function home(){
   stopSay();round=null;var box=$("box");box.textContent="";hdr();
+  var gr=h("div",{class:"row lv"});[["1","📗 1학년"],["2","📘 2학년"]].forEach(function(x){gr.appendChild(h("button",{class:"btn ghost"+(GR==+x[0]?" on":""),text:x[1],onclick:function(){GR=+x[0];store.gr=GR;save();home()}}))});$("hsub").textContent="초등 "+GR+"학년 · 풀고 나면 선생님처럼 풀이를 말로 알려줘요";
   var lv=h("div",{class:"row lv"});[["1","🌱 쉬움"],["2","🌿 보통"],["3","🌳 도전"]].forEach(function(x){var b=h("button",{class:"btn ghost"+(level==x[0]?" on":""),text:x[1],onclick:function(){level=+x[0];home()}});lv.appendChild(b)});
-  box.appendChild(h("div",{class:"card"},h("div",{class:"q",text:"오늘은 어떤 문제를 풀어 볼까요?"}),lv,
+  box.appendChild(h("div",{class:"card"},h("div",{class:"q",text:"오늘은 어떤 문제를 풀어 볼까요?"}),gr,lv,
     h("div",{class:"row",style:"margin-top:14px"},h("button",{class:"btn",style:"flex:1",text:"🚀 10문제 시작",onclick:function(){start(makeRound(10),false)}})),
     h("div",{class:"row",style:"margin-top:10px"},h("button",{class:"btn ghost sm",style:"flex:1",text:"✨ Claude가 만든 새 문제 5개",onclick:startAI})),
     h("div",{class:"row",style:"margin-top:14px;justify-content:space-between"},
@@ -211,8 +224,8 @@ function render(){
   card.appendChild(og);card.appendChild(fb);card.appendChild(stepBox);box.appendChild(card);
   function answer(i){
     var ok=i===p.ans,bs=og.children;bs[p.ans].classList.add("good");if(!ok)bs[i].classList.add("bad");
-    store.solved++;var t=store.types[p.type]||(store.types[p.type]={r:0,w:0});
-    if(ok){round.score++;store.right++;store.stars++;t.r++;fb.className="fb good";fb.textContent="맞았어요! 🎉 (⭐+1)"}else{t.w++;fb.className="fb bad";fb.textContent="아쉬워요. 정답은 “"+nm(p.opts[p.ans])+"”이에요. 같이 풀어 봐요!"}
+    store.solved++;var t=store.types[p.type]||(store.types[p.type]={r:0,w:0});var gk=GR+"|"+p.type,gt=store.gt[gk]||(store.gt[gk]={r:0,w:0}),lk=GR+"|"+level,ls=store.lvs[lk]||(store.lvs[lk]={r:0,w:0}),dl=store.log[ymdS()]||(store.log[ymdS()]=[0,0]);dl[1]++;
+    if(ok){round.score++;store.right++;store.stars++;t.r++;gt.r++;ls.r++;dl[0]++;fb.className="fb good";fb.textContent="맞았어요! 🎉 (⭐+1)"}else{t.w++;gt.w++;ls.w++;fb.className="fb bad";fb.textContent="아쉬워요. 정답은 “"+nm(p.opts[p.ans])+"”이에요. 같이 풀어 봐요!"}
     save();hdr();
     stepBox.appendChild(h("div",{class:"sec",style:"margin-top:8px"},h("b",{text:"📝 풀이"})));
     var ol=h("ol",{class:"steps"});p.steps.forEach(function(s){ol.appendChild(h("li",{text:s}))});stepBox.appendChild(ol);
@@ -235,8 +248,8 @@ function end(){
 function startAI(){
   if(!sample){toast("지금은 쓸 수 없어요 (Claude 연결 필요)");return}
   var box=$("box");box.textContent="";box.appendChild(h("div",{class:"card"},h("span",{class:"spin"}),"새 문제를 만드는 중…"));
-  var lvTxt=level===1?"easy":level===2?"medium":"challenging (still for 1st grade)";
-  sample("Create 5 NEW Korean thinking-skill (사고력) problems for a Korean 1st-grade elementary student. Difficulty: "+lvTxt+". Vary the types: number patterns, picture logic, comparison, simple word problems, riddles, spatial/ordering logic. Numbers stay within 20. Each problem must have exactly ONE correct answer and be solvable and unambiguous; double-check the arithmetic and logic.\nReturn ONLY JSON: {\"problems\":[{\"q\":\"question in Korean\",\"vis\":\"optional emoji/number display or empty string\",\"read\":\"how to read the question aloud in Korean (spell out emoji by Korean name)\",\"opts\":[\"2 to 4 short options\"],\"ans\":0,\"hint\":\"short Korean hint\",\"steps\":[\"4-6 short Korean sentences that explain the solution step by step, kindly, the last one says the answer\"]}]}  (ans is the 0-based index of the correct option). Use easy words and write numbers the way they are spoken in Korean sentences.",{modelTier:"default"})
+  var lvTxt=level===1?"easy":level===2?"medium":"challenging (still for grade "+GR+")";
+  sample("Create 5 NEW Korean thinking-skill (사고력) problems for a Korean grade-"+GR+" elementary student. Difficulty: "+lvTxt+". Vary the types: number patterns, picture logic, comparison, simple word problems, riddles, spatial/ordering logic. Numbers stay within "+(GR===2?"100":"20")+". Each problem must have exactly ONE correct answer and be solvable and unambiguous; double-check the arithmetic and logic.\nReturn ONLY JSON: {\"problems\":[{\"q\":\"question in Korean\",\"vis\":\"optional emoji/number display or empty string\",\"read\":\"how to read the question aloud in Korean (spell out emoji by Korean name)\",\"opts\":[\"2 to 4 short options\"],\"ans\":0,\"hint\":\"short Korean hint\",\"steps\":[\"4-6 short Korean sentences that explain the solution step by step, kindly, the last one says the answer\"]}]}  (ans is the 0-based index of the correct option). Use easy words and write numbers the way they are spoken in Korean sentences.",{modelTier:"default"})
   .then(function(r){var t=r.text||"",a=t.indexOf("{"),b=t.lastIndexOf("}"),j=JSON.parse(t.slice(a,b+1)),ps=(j.problems||[]).filter(function(p){return p&&p.q&&Array.isArray(p.opts)&&p.opts.length>=2&&p.opts.length<=4&&Number.isInteger(p.ans)&&p.ans>=0&&p.ans<p.opts.length&&Array.isArray(p.steps)&&p.steps.length}).map(function(p){return{type:"ai",ai:true,q:String(p.q),vis:String(p.vis||""),read:String(p.read||p.q),opts:p.opts.map(String),ans:p.ans,hint:String(p.hint||""),steps:p.steps.map(String),emo:p.opts.every(function(o){return o.length<=3&&/\p{Extended_Pictographic}/u.test(o)})}});
     if(!ps.length)throw new Error("empty");toast("AI 문제는 틀릴 수 있어요. 이상하면 어른과 확인해요!");start(ps,true)})
   .catch(function(e){home();toast(e&&e.code==="not_granted"?"Claude 사용이 허용되지 않았어요":"새 문제를 못 만들었어요. 다시 시도해 주세요")});
@@ -246,6 +259,32 @@ function startAI(){
 (window.claude||{use:function(){return Promise.resolve(null)}}).use("sample").then(function(s){sample=s}).catch(function(){});
 home();
 })();
+/* ---- 불꽃(별 모으기 보상) ---- */
+var FL_D=100,FL_M=1000;
+(function(){var st=document.createElement("style");st.textContent=".flbox{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center}.flbtn{font:inherit;font-weight:800;font-size:14px;border:2px solid #ff8a3d;background:#fff1de;color:#b34700;border-radius:20px;padding:2px 12px;cursor:pointer}.flbtn.new{animation:flp .7s ease-in-out 6}@keyframes flp{50%{transform:scale(1.18)}}.flov{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px}.flcard{background:var(--card,#fff);color:var(--ink,#222);border-radius:24px;padding:22px;max-width:380px;width:100%;text-align:center;font-size:16px;line-height:1.5}.flcard h3{margin:4px 0 8px;font-size:22px}.flfire{font-size:80px;line-height:1.1;animation:flf 1s ease-in-out infinite alternate}@keyframes flf{to{transform:scale(1.12) rotate(4deg)}}.flbar{height:10px;border-radius:6px;background:rgba(128,128,128,.25);overflow:hidden;margin:4px 0 12px}.flbar i{display:block;height:100%;background:#ff8a3d}.flx{font:inherit;font-weight:800;border:0;border-radius:14px;padding:10px 24px;background:#ff8a3d;color:#fff;margin-top:8px;cursor:pointer}@media (prefers-reduced-motion:reduce){.flbtn.new,.flfire{animation:none}}";document.head.appendChild(st)})();
+function flDay(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function flToast(m){var e=document.createElement("div");e.textContent=m;e.style.cssText="position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#ff8a3d;color:#fff;padding:10px 18px;border-radius:24px;font-weight:800;z-index:80;max-width:90vw;text-align:center";document.body.appendChild(e);setTimeout(function(){e.remove()},3500)}
+function flSync(s,id){var t=flDay(),n=s.stars||0,last=s._ls==null?n:s._ls,nw=null;s.sd=s.sd||{};s.fd=s.fd||[];
+  if(n>last){var b=s.sd[t]||0;s.sd[t]=b+(n-last);if(b<FL_D&&s.sd[t]>=FL_D){if(s.fd.indexOf(t)<0)s.fd.push(t);if(s.fd.length>400)s.fd=s.fd.slice(-400);nw="d"}if(Math.floor(n/FL_M)>Math.floor(last/FL_M))nw="m"}
+  s._ls=n;var ks=Object.keys(s.sd).sort();while(ks.length>60)delete s.sd[ks.shift()];
+  flRender(s,id,nw)}
+function flRender(s,id,nw){var el=document.getElementById(id);if(!el)return;var box=document.getElementById("flBox");
+  if(!box){box=document.createElement("span");box.id="flBox";box.className="flbox";el.parentNode.insertBefore(box,el.nextSibling);el.style.cursor="pointer";el.title="별 모으기 현황";el.onclick=function(){flModal(s,"p")}}
+  box.textContent="";var t=flDay(),today=(s.sd&&s.sd[t])||0,ms=Math.floor((s.stars||0)/FL_M);
+  function mk(label,kind,isNew){var b=document.createElement("button");b.className="flbtn"+(isNew?" new":"");b.textContent=label;b.onclick=function(){flModal(s,kind)};box.appendChild(b)}
+  if(today>=FL_D)mk("🔥 오늘 "+FL_D+"⭐","d",nw==="d");
+  for(var i=Math.max(1,ms-4);i<=ms;i++)mk("🔥 "+(i*FL_M).toLocaleString()+"⭐","m",nw==="m"&&i===ms);
+  if(nw==="d")flToast("🔥 오늘 별 "+FL_D+"개! 불꽃 버튼이 생겼어요");
+  if(nw==="m")flToast("🔥 별 "+(ms*FL_M).toLocaleString()+"개 달성! 새 불꽃 버튼이 생겼어요");}
+function flModal(s,kind){var t=flDay(),today=(s.sd&&s.sd[t])||0,n=s.stars||0,ms=Math.floor(n/FL_M),days=(s.fd||[]).length,ov=document.createElement("div");ov.className="flov";
+  var title=kind==="d"?"오늘 별 "+FL_D+"개 달성!":kind==="m"?"별 "+(ms*FL_M).toLocaleString()+"개 달성!":"별 모으기 현황",fire=kind==="p"&&today<FL_D&&ms===0?"⭐":"🔥";
+  ov.innerHTML="<div class='flcard'><div class='flfire'>"+fire+"</div><h3>"+title+"</h3>"+
+   "<div>오늘 모은 별 <b>⭐ "+today+"</b> / "+FL_D+"</div><div class='flbar'><i style='width:"+Math.min(100,today/FL_D*100)+"%'></i></div>"+
+   "<div>지금까지 모은 별 <b>⭐ "+n.toLocaleString()+"</b> (다음 🔥까지 "+(FL_M-n%FL_M)+"개)</div><div class='flbar'><i style='width:"+(n%FL_M)/FL_M*100+"%'></i></div>"+
+   "<div>하루 "+FL_D+"개를 채운 날 <b>"+days+"일</b> · 1000개 불꽃 <b>"+ms+"개</b></div><button class='flx'>닫기</button></div>";
+  ov.onclick=function(e){if(e.target===ov||e.target.className==="flx")ov.remove()};document.body.appendChild(ov)}
+
+try{flSync(store,"sStar")}catch(e){}
 </script>
 </body>
 </html>

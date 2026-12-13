@@ -27,13 +27,14 @@ a.c .ck{position:absolute;right:14px;top:10px;font-size:26px}
 <a class="c di" href="dictation/"><span class="i">✏️</span><div><b>국어 받아쓰기</b><span class="d">듣고 쓰기 · 맞춤법 고르기</span><span class="st" id="sDi">⭐ 0</span></div><span class="ck" id="kDi"></span></a>
 <a class="c ca" href="calc/"><span class="i">➕</span><div><b>수학 연산 놀이</b><span class="d">더하기·빼기·구구단 · 60초 챌린지</span><span class="st" id="sCa">⭐ 0</span></div><span class="ck" id="kCa"></span></a>
 <a class="c sc" href="science/"><span class="i">🔬</span><div><b>과학·생활 퀴즈</b><span class="d">사진과 함께 보는 과학 퀴즈</span><span class="st" id="sSc">⭐ 0</span></div><span class="ck" id="kSc"></span></a>
+<a class="c st" href="stats/" style="background:#5b6cf0;min-height:84px"><span class="i">📊</span><div><b>학습 통계</b><span class="d">정답률 · 약한 유형 · 불꽃</span></div></a>
 </div>
 <script>
 (function(){
 function ld(k){try{var s=JSON.parse(localStorage.getItem(k)||"{}");return s&&typeof s==="object"?s:{}}catch(e){return {}}}
 function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 var A=[["gyuri-vocab-v1","sEn","kEn"],["gyuri-think-v1","sMa","kMa"],["gyuri-history-v1","sHi","kHi"],["lucy-dictation-v1","sDi","kDi"],["lucy-calc-v1","sCa","kCa"],["lucy-science-v1","sSc","kSc"]],tot=0,all={},t=ymd(new Date()),done=0;
-A.forEach(function(a){var s=ld(a[0]),st=s.stars||0;tot+=st;document.getElementById(a[1]).textContent="⭐ "+st;
+A.forEach(function(a){var s=ld(a[0]),st=s.stars||0,sdv=(s.sd||{})[t]||0,msv=Math.floor(st/1000);tot+=st;document.getElementById(a[1]).textContent="⭐ "+st+(sdv>=100?" 🔥오늘":"")+(msv?" 🔥×"+msv:"");
   (s.days||[]).forEach(function(d){all[d]=1});if((s.days||[]).indexOf(t)>=0){document.getElementById(a[2]).textContent="✅";done++}});
 var d=new Date(),n=0;if(!all[ymd(d)])d.setDate(d.getDate()-1);while(all[ymd(d)]){n++;d.setDate(d.getDate()-1)}
 document.getElementById("tStreak").textContent="🔥 "+n+"일";document.getElementById("tStar").textContent="⭐ "+tot;

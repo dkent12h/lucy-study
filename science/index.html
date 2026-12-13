@@ -57,6 +57,7 @@ input.txt{font:inherit;font-size:26px;font-weight:800;text-align:center;width:10
 <div id="toast" hidden></div>
 <script>
 
+
 var $=function(i){return document.getElementById(i)};
 function add(e,c){if(c==null||c===false)return;if(Array.isArray(c))c.forEach(function(x){add(e,x)});else e.appendChild(typeof c==="string"?document.createTextNode(c):c)}
 function h(t,a){var e=document.createElement(t);a=a||{};for(var k in a){if(k==="text")e.textContent=a[k];else if(k.indexOf("on")===0)e[k]=a[k];else e.setAttribute(k,a[k])}for(var i=2;i<arguments.length;i++)add(e,arguments[i]);return e}
@@ -67,7 +68,7 @@ var tt;function toast(m){var t=$("toast");t.textContent=m;t.hidden=false;clearTi
 function speak(t,lang,rate){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=lang||"ko-KR";u.rate=rate||0.95;speechSynthesis.speak(u)}catch(e){}}
 function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}}
 function mkStore(KEY,def){var s;try{s=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){s={}}if(!s||typeof s!=="object")s={};for(var k in def)if(s[k]==null)s[k]=JSON.parse(JSON.stringify(def[k]));return s}
-function persist(KEY,s){try{var t=ymd();if(s.days.indexOf(t)<0)s.days.push(t);if(s.days.length>400)s.days=s.days.slice(-400);localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function persist(KEY,s){try{flSync(s,'sStar');var t=ymd();if(s.days.indexOf(t)<0)s.days.push(t);if(s.days.length>400)s.days=s.days.slice(-400);localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 function badgeOf(B,n){for(var i=0;i<B.length;i++)if(n>=B[i][0])return B[i][1];return B[B.length-1][1]}
 
 function speakSeq(a,lang,rate){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();setTimeout(function(){a.forEach(function(t){var u=new SpeechSynthesisUtterance(t);u.lang=lang||"ko-KR";u.rate=rate||0.95;speechSynthesis.speak(u)})},80)}catch(e){}}
@@ -78,6 +79,32 @@ function wikiImg(title,cb){if(!title){cb(null);return}if(IMGC[title]){cb(IMGC[ti
   wikiQ("titles="+encodeURIComponent(title),function(src){if(src){IMGC[title]=src;imgSave();cb(src);return}if(src===undefined){cb(null);return}
     wikiQ("generator=search&gsrlimit=1&gsrsearch="+encodeURIComponent(title),function(s2){if(s2){IMGC[title]=s2;imgSave()}cb(s2||null)})})}
 function imgBox(title){var box=h("div",{class:"imgbox",hidden:"hidden"});wikiImg(title,function(src){if(!src)return;var im=new Image();im.alt=title;im.onload=function(){box.textContent="";box.appendChild(im);box.appendChild(h("div",{class:"cap",text:"📷 "+title+" · 위키백과"}));box.hidden=false};im.onerror=function(){};im.src=src});return box}
+/* ---- 불꽃(별 모으기 보상) ---- */
+var FL_D=100,FL_M=1000;
+(function(){var st=document.createElement("style");st.textContent=".flbox{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center}.flbtn{font:inherit;font-weight:800;font-size:14px;border:2px solid #ff8a3d;background:#fff1de;color:#b34700;border-radius:20px;padding:2px 12px;cursor:pointer}.flbtn.new{animation:flp .7s ease-in-out 6}@keyframes flp{50%{transform:scale(1.18)}}.flov{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px}.flcard{background:var(--card,#fff);color:var(--ink,#222);border-radius:24px;padding:22px;max-width:380px;width:100%;text-align:center;font-size:16px;line-height:1.5}.flcard h3{margin:4px 0 8px;font-size:22px}.flfire{font-size:80px;line-height:1.1;animation:flf 1s ease-in-out infinite alternate}@keyframes flf{to{transform:scale(1.12) rotate(4deg)}}.flbar{height:10px;border-radius:6px;background:rgba(128,128,128,.25);overflow:hidden;margin:4px 0 12px}.flbar i{display:block;height:100%;background:#ff8a3d}.flx{font:inherit;font-weight:800;border:0;border-radius:14px;padding:10px 24px;background:#ff8a3d;color:#fff;margin-top:8px;cursor:pointer}@media (prefers-reduced-motion:reduce){.flbtn.new,.flfire{animation:none}}";document.head.appendChild(st)})();
+function flDay(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function flToast(m){var e=document.createElement("div");e.textContent=m;e.style.cssText="position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#ff8a3d;color:#fff;padding:10px 18px;border-radius:24px;font-weight:800;z-index:80;max-width:90vw;text-align:center";document.body.appendChild(e);setTimeout(function(){e.remove()},3500)}
+function flSync(s,id){var t=flDay(),n=s.stars||0,last=s._ls==null?n:s._ls,nw=null;s.sd=s.sd||{};s.fd=s.fd||[];
+  if(n>last){var b=s.sd[t]||0;s.sd[t]=b+(n-last);if(b<FL_D&&s.sd[t]>=FL_D){if(s.fd.indexOf(t)<0)s.fd.push(t);if(s.fd.length>400)s.fd=s.fd.slice(-400);nw="d"}if(Math.floor(n/FL_M)>Math.floor(last/FL_M))nw="m"}
+  s._ls=n;var ks=Object.keys(s.sd).sort();while(ks.length>60)delete s.sd[ks.shift()];
+  flRender(s,id,nw)}
+function flRender(s,id,nw){var el=document.getElementById(id);if(!el)return;var box=document.getElementById("flBox");
+  if(!box){box=document.createElement("span");box.id="flBox";box.className="flbox";el.parentNode.insertBefore(box,el.nextSibling);el.style.cursor="pointer";el.title="별 모으기 현황";el.onclick=function(){flModal(s,"p")}}
+  box.textContent="";var t=flDay(),today=(s.sd&&s.sd[t])||0,ms=Math.floor((s.stars||0)/FL_M);
+  function mk(label,kind,isNew){var b=document.createElement("button");b.className="flbtn"+(isNew?" new":"");b.textContent=label;b.onclick=function(){flModal(s,kind)};box.appendChild(b)}
+  if(today>=FL_D)mk("🔥 오늘 "+FL_D+"⭐","d",nw==="d");
+  for(var i=Math.max(1,ms-4);i<=ms;i++)mk("🔥 "+(i*FL_M).toLocaleString()+"⭐","m",nw==="m"&&i===ms);
+  if(nw==="d")flToast("🔥 오늘 별 "+FL_D+"개! 불꽃 버튼이 생겼어요");
+  if(nw==="m")flToast("🔥 별 "+(ms*FL_M).toLocaleString()+"개 달성! 새 불꽃 버튼이 생겼어요");}
+function flModal(s,kind){var t=flDay(),today=(s.sd&&s.sd[t])||0,n=s.stars||0,ms=Math.floor(n/FL_M),days=(s.fd||[]).length,ov=document.createElement("div");ov.className="flov";
+  var title=kind==="d"?"오늘 별 "+FL_D+"개 달성!":kind==="m"?"별 "+(ms*FL_M).toLocaleString()+"개 달성!":"별 모으기 현황",fire=kind==="p"&&today<FL_D&&ms===0?"⭐":"🔥";
+  ov.innerHTML="<div class='flcard'><div class='flfire'>"+fire+"</div><h3>"+title+"</h3>"+
+   "<div>오늘 모은 별 <b>⭐ "+today+"</b> / "+FL_D+"</div><div class='flbar'><i style='width:"+Math.min(100,today/FL_D*100)+"%'></i></div>"+
+   "<div>지금까지 모은 별 <b>⭐ "+n.toLocaleString()+"</b> (다음 🔥까지 "+(FL_M-n%FL_M)+"개)</div><div class='flbar'><i style='width:"+(n%FL_M)/FL_M*100+"%'></i></div>"+
+   "<div>하루 "+FL_D+"개를 채운 날 <b>"+days+"일</b> · 1000개 불꽃 <b>"+ms+"개</b></div><button class='flx'>닫기</button></div>";
+  ov.onclick=function(e){if(e.target===ov||e.target.className==="flx")ov.remove()};document.body.appendChild(ov)}
+function dlogRec(s,ok){var t=flDay(),l=s.log||(s.log={}),e=l[t]||(l[t]=[0,0]);e[1]++;if(ok)e[0]++;var ks=Object.keys(l).sort();while(ks.length>60)delete l[ks.shift()]}
+function catRec(s,k,name,ok){if(!name)return;var m=s[k]||(s[k]={}),e=m[name]||(m[name]=[0,0]);e[1]++;if(ok)e[0]++}
 
 var KEY="lucy-science-v1",store=mkStore(KEY,{stars:0,right:0,total:0,wrong:{},days:[],auto:true}),round=null,selCat="전체";
 var BADGES=[[120,"🏆 과학 박사"],[60,"🔬 과학자"],[20,"🧪 실험 친구"],[0,"🌱 새싹"]];
@@ -167,7 +194,7 @@ function showQ(){stopSpeak();var b=round.items[round.i],m=$("main"),opts=shuffle
     h("button",{class:"btn sm ghost",text:"🔁 다시 듣기",onclick:function(){readQ(b,opts)}}));
   var box=h("div",{class:"opts",style:"margin-top:12px"}),fb=h("div");
   opts.forEach(function(o,i){var bt=h("button",{class:"opt",text:(i+1)+". "+o});bt.onclick=function(){if(done)return;done=true;var ok=o===b[2];
-    store.total++;if(ok){store.right++;store.stars++;round.ok++;delete store.wrong[qKey(b)]}else store.wrong[qKey(b)]=1;save();
+    store.total++;dlogRec(store,ok);catRec(store,"cats",b[0],ok);if(ok){store.right++;store.stars++;round.ok++;delete store.wrong[qKey(b)]}else store.wrong[qKey(b)]=1;save();
     [].forEach.call(box.children,function(x,j){if(opts[j]===b[2])x.classList.add("good");else if(x===bt)x.classList.add("bad")});
     fb.appendChild(h("div",{class:"fb "+(ok?"good":"bad"),text:ok?"맞았어요! ⭐ +1":"아쉬워요. 정답은 “"+b[2]+"”예요."}));
     fb.appendChild(h("div",{class:"exp",text:"💡 "+b[4]}));fb.appendChild(imgBox(b[5]));
@@ -183,6 +210,7 @@ function result(){stopSpeak();var m=$("main"),n=round.items.length,s=round.ok;m.
     h("div",{class:"row",style:"margin-top:14px"},h("button",{class:"btn",text:"한 번 더",onclick:function(){var p=BANK.filter(function(b){return selCat==="전체"||b[0]===selCat});start(p)}}),h("button",{class:"btn ghost",text:"메뉴",onclick:menu}))));}
 hdr();menu();
 
+try{flSync(store,"sStar")}catch(e){}
 </script>
 </body>
 </html>

@@ -169,7 +169,7 @@ var dict=null, tts=null, sample=null, listening=false, micCtx=null, quiz=null, b
 /* ---------- 기본 도구 ---------- */
 function load(){var s;try{s=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){s={}}
   if(!s||typeof s!=="object")s={};s.words=s.words||{};s.stars=s.stars||0;s.days=s.days||[];s.koFold=!!s.koFold;s.best=s.best||0;s.g3=s.g3||{};s.src=s.src||"mine";s.cat=s.cat||"all";s.grade=s.grade||3;return s}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+function save(){try{flSync(store,"sStar");localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
 function $(id){return document.getElementById(id)}
 function h(tag,props){var e=document.createElement(tag);props=props||{};for(var k in props){if(k==="class")e.className=props[k];else if(k==="text")e.textContent=props[k];else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),props[k]);else e.setAttribute(k,props[k])}
   for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null)continue;e.appendChild(typeof c==="string"?document.createTextNode(c):c)}return e}
@@ -404,7 +404,7 @@ function pool(){if(store.src==="g3")return GL().filter(function(o){return store.
 function D(k){return (store.src==="g3"&&G3MAP[k])?G3MAP[k]:(store.words[k]&&store.words[k].data)||G3MAP[k]||{}}
 function prio(keys){if(store.src==="g3"){var un=[],lr=[];keys.forEach(function(k){var r=store.g3[k];(r&&r.r>=2&&r.r>r.w?lr:un).push(k)});return shuffle(un).concat(shuffle(lr))}
   var d=shuffle(dueWords().filter(function(k){return keys.indexOf(k)>=0})),rest=shuffle(keys.filter(function(k){return d.indexOf(k)<0}));return d.concat(rest)}
-function g3rec(k,ok){if(!G3MAP[k])return;var r=store.g3[k]||(store.g3[k]={r:0,w:0});if(ok)r.r++;else r.w++;save()}
+function g3rec(k,ok){if(!G3MAP[k])return;dlogRec(store,ok);catRec(store,"cats",G3MAP[k].g+"학년",ok);var r=store.g3[k]||(store.g3[k]={r:0,w:0});if(ok)r.r++;else r.w++;save()}
 function g3learned(){return GL().filter(function(o){var r=store.g3[o.word];return r&&r.r>=2&&r.r>r.w}).length}
 function segBtn(v,l){return h("button",{class:"btn sm ghost"+(store.src===v?" on":""),text:l,onclick:function(){store.src=v;save();gameMenu()}})}
 function catChips(cur,set){var d=h("div",{class:"chips",style:"margin-top:10px"});[["all","전체"]].concat(Object.keys(G3CAT).map(function(c){return[c,G3CAT[c]]})).forEach(function(x){d.appendChild(h("button",{class:"chip"+(cur===x[0]?" on":""),text:x[1],onclick:function(){set(x[0])}}))});return d}
@@ -545,6 +545,34 @@ refreshBadges();renderDaily();
 micInit();setTimeout(notifyDue,1500);
 if(dueWords().length)setStatus("⏰ 복습할 단어가 "+dueWords().length+"개 있어요. ‘복습’ 탭을 눌러 보세요!");
 })();
+/* ---- 불꽃(별 모으기 보상) ---- */
+var FL_D=100,FL_M=1000;
+(function(){var st=document.createElement("style");st.textContent=".flbox{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center}.flbtn{font:inherit;font-weight:800;font-size:14px;border:2px solid #ff8a3d;background:#fff1de;color:#b34700;border-radius:20px;padding:2px 12px;cursor:pointer}.flbtn.new{animation:flp .7s ease-in-out 6}@keyframes flp{50%{transform:scale(1.18)}}.flov{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px}.flcard{background:var(--card,#fff);color:var(--ink,#222);border-radius:24px;padding:22px;max-width:380px;width:100%;text-align:center;font-size:16px;line-height:1.5}.flcard h3{margin:4px 0 8px;font-size:22px}.flfire{font-size:80px;line-height:1.1;animation:flf 1s ease-in-out infinite alternate}@keyframes flf{to{transform:scale(1.12) rotate(4deg)}}.flbar{height:10px;border-radius:6px;background:rgba(128,128,128,.25);overflow:hidden;margin:4px 0 12px}.flbar i{display:block;height:100%;background:#ff8a3d}.flx{font:inherit;font-weight:800;border:0;border-radius:14px;padding:10px 24px;background:#ff8a3d;color:#fff;margin-top:8px;cursor:pointer}@media (prefers-reduced-motion:reduce){.flbtn.new,.flfire{animation:none}}";document.head.appendChild(st)})();
+function dlogRec(s,ok){var t=flDay(),l=s.log||(s.log={}),e=l[t]||(l[t]=[0,0]);e[1]++;if(ok)e[0]++;var ks=Object.keys(l).sort();while(ks.length>60)delete l[ks.shift()]}
+function catRec(s,k,name,ok){if(!name)return;var m=s[k]||(s[k]={}),e=m[name]||(m[name]=[0,0]);e[1]++;if(ok)e[0]++}
+function flDay(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function flToast(m){var e=document.createElement("div");e.textContent=m;e.style.cssText="position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#ff8a3d;color:#fff;padding:10px 18px;border-radius:24px;font-weight:800;z-index:80;max-width:90vw;text-align:center";document.body.appendChild(e);setTimeout(function(){e.remove()},3500)}
+function flSync(s,id){var t=flDay(),n=s.stars||0,last=s._ls==null?n:s._ls,nw=null;s.sd=s.sd||{};s.fd=s.fd||[];
+  if(n>last){var b=s.sd[t]||0;s.sd[t]=b+(n-last);if(b<FL_D&&s.sd[t]>=FL_D){if(s.fd.indexOf(t)<0)s.fd.push(t);if(s.fd.length>400)s.fd=s.fd.slice(-400);nw="d"}if(Math.floor(n/FL_M)>Math.floor(last/FL_M))nw="m"}
+  s._ls=n;var ks=Object.keys(s.sd).sort();while(ks.length>60)delete s.sd[ks.shift()];
+  flRender(s,id,nw)}
+function flRender(s,id,nw){var el=document.getElementById(id);if(!el)return;var box=document.getElementById("flBox");
+  if(!box){box=document.createElement("span");box.id="flBox";box.className="flbox";el.parentNode.insertBefore(box,el.nextSibling);el.style.cursor="pointer";el.title="별 모으기 현황";el.onclick=function(){flModal(s,"p")}}
+  box.textContent="";var t=flDay(),today=(s.sd&&s.sd[t])||0,ms=Math.floor((s.stars||0)/FL_M);
+  function mk(label,kind,isNew){var b=document.createElement("button");b.className="flbtn"+(isNew?" new":"");b.textContent=label;b.onclick=function(){flModal(s,kind)};box.appendChild(b)}
+  if(today>=FL_D)mk("🔥 오늘 "+FL_D+"⭐","d",nw==="d");
+  for(var i=Math.max(1,ms-4);i<=ms;i++)mk("🔥 "+(i*FL_M).toLocaleString()+"⭐","m",nw==="m"&&i===ms);
+  if(nw==="d")flToast("🔥 오늘 별 "+FL_D+"개! 불꽃 버튼이 생겼어요");
+  if(nw==="m")flToast("🔥 별 "+(ms*FL_M).toLocaleString()+"개 달성! 새 불꽃 버튼이 생겼어요");}
+function flModal(s,kind){var t=flDay(),today=(s.sd&&s.sd[t])||0,n=s.stars||0,ms=Math.floor(n/FL_M),days=(s.fd||[]).length,ov=document.createElement("div");ov.className="flov";
+  var title=kind==="d"?"오늘 별 "+FL_D+"개 달성!":kind==="m"?"별 "+(ms*FL_M).toLocaleString()+"개 달성!":"별 모으기 현황",fire=kind==="p"&&today<FL_D&&ms===0?"⭐":"🔥";
+  ov.innerHTML="<div class='flcard'><div class='flfire'>"+fire+"</div><h3>"+title+"</h3>"+
+   "<div>오늘 모은 별 <b>⭐ "+today+"</b> / "+FL_D+"</div><div class='flbar'><i style='width:"+Math.min(100,today/FL_D*100)+"%'></i></div>"+
+   "<div>지금까지 모은 별 <b>⭐ "+n.toLocaleString()+"</b> (다음 🔥까지 "+(FL_M-n%FL_M)+"개)</div><div class='flbar'><i style='width:"+(n%FL_M)/FL_M*100+"%'></i></div>"+
+   "<div>하루 "+FL_D+"개를 채운 날 <b>"+days+"일</b> · 1000개 불꽃 <b>"+ms+"개</b></div><button class='flx'>닫기</button></div>";
+  ov.onclick=function(e){if(e.target===ov||e.target.className==="flx")ov.remove()};document.body.appendChild(ov)}
+
+try{flSync(store,"sStar")}catch(e){}
 </script>
 </body>
 </html>
