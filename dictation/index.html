@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucy 국어 받아쓰기</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#e6862b">
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/lucy-study/sw.js",{scope:"/lucy-study/"}).catch(function(){})</script>
+<style>
+:root{--bg:#fffaf0;--card:#fff;--ink:#2d2a26;--mute:#7b746b;--line:#eadfce;--pri:#e6862b;--pri-ink:#fff;--acc:#2f7d6d;--ok:#2fa37a;--bad:#e5484d;--soft:#f6efe2}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1a16;--card:#2a2621;--ink:#f6efe4;--mute:#b3a898;--line:#443d33;--soft:#38322a;--pri-ink:#1a1209}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.homebtn{position:fixed;left:10px;top:10px;z-index:30;width:46px;height:46px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;text-decoration:none}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 80px}
+header{text-align:center;padding:6px 0 10px}
+header h1{margin:0;font-size:24px}header h1 span{color:var(--pri)}
+header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.stats{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.stats span{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:2px 12px;font-weight:700;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.btn{font:inherit;font-weight:800;border:0;border-radius:14px;padding:0 20px;min-height:52px;cursor:pointer;background:var(--pri);color:var(--pri-ink);white-space:nowrap}
+.btn.ghost{background:var(--soft);color:var(--ink)}.btn.sm{min-height:40px;padding:0 14px;font-size:15px;border-radius:12px}.btn.wide{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mbtn{display:block;width:100%;text-align:left;font:inherit;border:3px solid var(--line);background:var(--bg);color:var(--ink);border-radius:18px;padding:12px 16px;margin-top:10px;cursor:pointer}
+.mbtn b{display:block;font-size:20px}.mbtn span{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{font:inherit;font-weight:700;font-size:15px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:5px 14px;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.prog{color:var(--mute);font-size:13px;font-weight:700}
+.tag{display:inline-block;background:var(--soft);color:var(--pri);font-weight:800;font-size:13px;padding:2px 10px;border-radius:20px;margin-left:4px}
+.q{font-size:21px;font-weight:800;margin:10px 0 14px}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;font-size:19px;font-weight:700;text-align:left;padding:14px 16px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 20%,var(--bg))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--bg))}
+.fb{font-size:20px;font-weight:800;margin:14px 0 4px}.fb.good{color:var(--ok)}.fb.bad{color:var(--bad)}
+.exp{background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:8px}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--pri)}
+.big{font-size:36px;font-weight:900;text-align:center;margin:6px 0}
+.hint{color:var(--mute);font-size:14px}
+input.txt{font:inherit;font-size:26px;font-weight:800;text-align:center;width:100%;padding:12px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0}
+.ans{font-size:26px;font-weight:900;letter-spacing:1px;margin:4px 0}.ans .x{color:var(--bad);text-decoration:underline}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:24px;font-weight:700;z-index:20;max-width:90vw;text-align:center}
+[hidden]{display:none!important}
+
+</style>
+</head>
+<body>
+<a class="homebtn" href="../" aria-label="처음으로" title="처음으로">🏠</a>
+<div class="wrap">
+<header><h1>✏️ <span>Lucy</span> 국어 받아쓰기</h1><p>듣고 쓰고, 맞춤법도 익혀요</p><div class="stats"><span id="sBadge"></span><span id="sStar"></span><span id="sAcc"></span></div></header>
+<main id="main"></main>
+</div>
+<div id="toast" hidden></div>
+<script>
+
+var $=function(i){return document.getElementById(i)};
+function add(e,c){if(c==null||c===false)return;if(Array.isArray(c))c.forEach(function(x){add(e,x)});else e.appendChild(typeof c==="string"?document.createTextNode(c):c)}
+function h(t,a){var e=document.createElement(t);a=a||{};for(var k in a){if(k==="text")e.textContent=a[k];else if(k.indexOf("on")===0)e[k]=a[k];else e.setAttribute(k,a[k])}for(var i=2;i<arguments.length;i++)add(e,arguments[i]);return e}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function ymd(d){d=d||new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+var tt;function toast(m){var t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},2200)}
+function speak(t,lang,rate){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=lang||"ko-KR";u.rate=rate||0.95;speechSynthesis.speak(u)}catch(e){}}
+function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}}
+function mkStore(KEY,def){var s;try{s=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){s={}}if(!s||typeof s!=="object")s={};for(var k in def)if(s[k]==null)s[k]=JSON.parse(JSON.stringify(def[k]));return s}
+function persist(KEY,s){try{var t=ymd();if(s.days.indexOf(t)<0)s.days.push(t);if(s.days.length>400)s.days=s.days.slice(-400);localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function badgeOf(B,n){for(var i=0;i<B.length;i++)if(n>=B[i][0])return B[i][1];return B[B.length-1][1]}
+
+function speakSeq(a,lang,rate){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();setTimeout(function(){a.forEach(function(t){var u=new SpeechSynthesisUtterance(t);u.lang=lang||"ko-KR";u.rate=rate||0.95;speechSynthesis.speak(u)})},80)}catch(e){}}
+var IMGC={};try{IMGC=JSON.parse(localStorage.getItem("lucy-img-v1")||"{}")}catch(e){}
+function imgSave(){try{localStorage.setItem("lucy-img-v1",JSON.stringify(IMGC))}catch(e){}}
+function wikiQ(q,cb){fetch("https://ko.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=600&"+q).then(function(r){return r.json()}).then(function(d){var p=d.query&&d.query.pages,src=null;if(p)for(var k in p)if(p[k].thumbnail&&!src)src=p[k].thumbnail.source;cb(src)}).catch(function(){cb(undefined)})}
+function wikiImg(title,cb){if(!title){cb(null);return}if(IMGC[title]){cb(IMGC[title]);return}
+  wikiQ("titles="+encodeURIComponent(title),function(src){if(src){IMGC[title]=src;imgSave();cb(src);return}if(src===undefined){cb(null);return}
+    wikiQ("generator=search&gsrlimit=1&gsrsearch="+encodeURIComponent(title),function(s2){if(s2){IMGC[title]=s2;imgSave()}cb(s2||null)})})}
+function imgBox(title){var box=h("div",{class:"imgbox",hidden:"hidden"});wikiImg(title,function(src){if(!src)return;var im=new Image();im.alt=title;im.onload=function(){box.textContent="";box.appendChild(im);box.appendChild(h("div",{class:"cap",text:"📷 "+title+" · 위키백과"}));box.hidden=false};im.onerror=function(){};im.src=src});return box}
+
+var KEY="lucy-dictation-v1",store=mkStore(KEY,{stars:0,right:0,total:0,wrong:{},days:[],auto:true}),round=null;
+var BADGES=[[120,"👑 받아쓰기 왕"],[60,"📖 글쓰기 박사"],[20,"✏️ 연필 친구"],[0,"🌱 새싹"]];
+var W1="나비,우유,아기,바지,오이,하마,포도,토끼,사과,기차,자라,모자,비누,두부,지도,구두,다리,사자,노래,가수,나무,아버지,소리,거미,세수,부채,휴지,주스,고래,어머니".split(",");
+var W2="학교,선생님,친구,가방,연필,공책,책상,의자,칠판,운동장,놀이터,도서관,강아지,고양이,비행기,자동차,눈사람,무지개,바닷가,꽃밭,책가방,숟가락,젓가락,안경,장난감,냉장고,컴퓨터,햇빛,달팽이,코끼리,원숭이,참새,줄넘기,색연필,손수건,우산".split(",");
+var S1=["나는 학교에 갑니다.","고양이가 우유를 마셔요.","오늘은 날씨가 맑아요.","엄마와 함께 시장에 갔어요.","친구와 놀이터에서 놀았어요.","동생이 책을 읽고 있어요.","꽃이 활짝 피었어요.","나는 사과를 좋아해요.","비가 오면 우산을 써요.","아빠가 맛있는 밥을 만들어 주셨어요.","하늘에 예쁜 무지개가 떴어요.","우리 가족은 공원에서 자전거를 탔어요.","토끼가 당근을 먹어요.","겨울에는 눈이 내려요.","강아지가 꼬리를 흔들어요.","책을 많이 읽으면 똑똑해져요.","내일은 소풍을 가는 날이에요.","나는 아침마다 이를 닦아요.","할머니께서 맛있는 과일을 주셨어요.","도서관에서 조용히 책을 읽어요."];
+var SP=[
+["숙제를 다 ","했어요","햇어요",".","‘했어요’처럼 지난 일은 ‘ㅆ’을 써요."],
+["일이 잘 ","됐어요","됬어요",".","‘됐어요’는 ‘되었어요’의 줄임말이에요. ‘됬’은 없는 글자예요."],
+["그렇게 하면 ","안 돼요","안 되요","!","‘안 돼요’는 ‘안 되어요’의 줄임말이에요. ‘돼’로 써요."],
+["큰일 났다! 이를 ","어떡해","어떻해","?","‘어떡해’는 ‘어떻게 해’의 줄임말이에요."],
+["오늘이 몇 월 ","며칠","몇일","이에요?","날짜를 물을 때는 ‘며칠’이라고 써요."],
+["설거지를 하고 방을 ","깨끗이","깨끗히","해요.","‘깨끗이’는 ‘이’로 끝나요."],
+["감기가 빨리 ","나으면","낳으면"," 좋겠어요.","아픈 것이 좋아지는 것은 ‘낫다’예요. ‘낳다’는 아기를 낳는 것이에요."],
+["친구를 ","오랜만에","오랫만에"," 만났어요.","‘오랜만에’는 ‘오래간만에’의 줄임말이에요."],
+["오늘은 ","왠지","웬지"," 기분이 좋아요.","‘왠지’는 ‘왜 그런지 모르지만’이라는 뜻이에요."],
+["밥을 ","금세","금새"," 다 먹었어요.","‘금세’는 ‘금시에’의 줄임말이에요."],
+["동생을 ","일부러","일부로"," 놀린 게 아니에요.","‘일부러’는 ‘러’로 써요."],
+["우리 모두 건강하길 ","바라요","바래요",".","마음속으로 원할 때는 ‘바라요’가 맞아요."],
+["퀴즈의 정답을 ","맞혔어요","맞췄어요",".","답을 알아내는 것은 ‘맞히다’예요. ‘맞추다’는 퍼즐을 맞추는 것이에요."],
+["선생님이 우리를 ","가르쳐요","가르켜요",".","공부를 알려 주는 것은 ‘가르치다’예요."],
+["비가 오지 ","않아요","안아요",".","‘않아요’는 ‘아니하여요’의 줄임말이에요."],
+["저는 학생","이에요","이예요",".","받침이 있으면 ‘이에요’, 받침이 없으면 ‘예요’를 써요."],
+["이것은 나무","예요","에요",".","받침이 없으면 ‘예요’로 써요."],
+["책이 책상 위에 ","있어요","잇어요",".","‘있어요’는 ‘ㅆ’ 받침을 써요."],
+["밥을 먹기 전에 손을 ","씻어요","씼어요",".","‘씻다’의 받침은 ‘ㅅ’이에요."],
+["내일 학교에서 ","봬요","뵈요",".","‘봬요’는 ‘뵈어요’의 줄임말이에요."]
+];
+function hdr(){$("sBadge").textContent=badgeOf(BADGES,store.right);$("sStar").textContent="⭐ "+store.stars;$("sAcc").textContent="🎯 "+(store.total?Math.round(store.right/store.total*100)+"%":"-")}
+function save(){persist(KEY,store);hdr()}
+function norm(s){return s.replace(/[\s.,!?~'"“”‘’]/g,"")}
+function allItems(){var a=[];W1.forEach(function(t){a.push({k:t,type:"w1",t:t})});W2.forEach(function(t){a.push({k:t,type:"w2",t:t})});S1.forEach(function(t){a.push({k:t,type:"s",t:t})});SP.forEach(function(x,i){a.push({k:"sp:"+x[1],type:"sp",x:x})});return a}
+function menu(){stopSpeak();round=null;var m=$("main");m.textContent="";
+  function mb(t,d,type){return h("button",{class:"mbtn",onclick:function(){start(type)}},h("b",{text:t}),h("span",{text:d}))}
+  m.appendChild(h("div",{class:"card"},h("b",{text:"무엇을 해 볼까요?"}),h("div",{class:"hint",text:"소리를 잘 듣고 글자로 써 보세요. 소리가 안 나면 기기 소리를 켜 주세요."}),
+    mb("🌱 쉬운 낱말","받침 없는 낱말 (나비, 우유…)","w1"),mb("📖 받침 있는 낱말","학교, 연필, 고양이…","w2"),mb("📝 문장 받아쓰기","짧은 문장을 듣고 쓰기","s"),mb("🔍 맞춤법 고르기","헷갈리는 말 중 맞는 것 고르기","sp")));
+  var wn=Object.keys(store.wrong).length;
+  m.appendChild(h("div",{class:"card"},h("button",{class:"btn ghost wide",text:"📒 틀린 것 다시 하기 ("+wn+")",onclick:function(){if(!wn){toast("틀린 것이 없어요! 👏");return}start("wrong")}}),
+    h("div",{class:"row",style:"margin-top:10px"},h("button",{class:"btn sm ghost",text:store.auto?"🔊 자동으로 읽기: 켜짐":"🔇 자동으로 읽기: 꺼짐",onclick:function(){store.auto=!store.auto;save();menu()}}))))}
+function start(type){var pool=allItems().filter(function(o){return type==="wrong"?store.wrong[o.k]:o.type===type});round={items:shuffle(pool).slice(0,10),i:0,ok:0,type:type};show()}
+function readItem(it){if(it.type==="sp")speakSeq([it.x[0]+" 빈칸 "+it.x[3]+". 1번 "+it.o[0]+". 2번 "+it.o[1]]);else speak(it.t,"ko-KR",it.type==="s"?0.9:0.8)}
+function record(it,ok){store.total++;if(ok){store.right++;store.stars++;round.ok++;if(store.wrong[it.k]){store.wrong[it.k]--;if(store.wrong[it.k]<=0)delete store.wrong[it.k]}}else store.wrong[it.k]=(store.wrong[it.k]||0)+1;save()}
+function nextBtn(){return h("button",{class:"btn",text:round.i+1<round.items.length?"다음 →":"결과 보기",onclick:function(){round.i++;if(round.i<round.items.length)show();else result()}})}
+function diff(ans,mine){var a=norm(ans),m=norm(mine),box=h("div",{class:"ans"});for(var i=0;i<a.length;i++){box.appendChild(h("span",{class:m[i]===a[i]?"":"x",text:a[i]}))}return box}
+function show(){stopSpeak();var it=round.items[round.i],m=$("main");m.textContent="";
+  var card=h("div",{class:"card"},h("div",{class:"prog",text:(round.i+1)+" / "+round.items.length}),h("div",{class:"bar"},h("i",{style:"width:"+(round.i/round.items.length*100)+"%"})));
+  var fb=h("div"),done=false;
+  if(it.type==="sp"){
+    it.o=shuffle([it.x[1],it.x[2]]);
+    card.appendChild(h("div",{class:"q",text:"알맞은 것을 골라 보세요"}));
+    card.appendChild(h("div",{class:"ans",text:it.x[0]+"［ ? ］"+it.x[3]}));
+    card.appendChild(h("button",{class:"btn sm ghost",text:"🔁 다시 듣기",onclick:function(){readItem(it)}}));
+    var box=h("div",{class:"opts",style:"margin-top:12px"});
+    it.o.forEach(function(o,i){var bt=h("button",{class:"opt",text:(i+1)+". "+o,onclick:function(){if(done)return;done=true;var ok=o===it.x[1];record(it,ok);
+      [].forEach.call(box.children,function(x,j){if(it.o[j]===it.x[1])x.classList.add("good");else if(x===bt)x.classList.add("bad")});
+      fb.appendChild(h("div",{class:"fb "+(ok?"good":"bad"),text:ok?"맞았어요! ⭐ +1":"아쉬워요. 정답은 “"+it.x[1]+"”예요."}));
+      fb.appendChild(h("div",{class:"exp",text:"💡 "+it.x[4]}));
+      var full=it.x[0]+it.x[1]+it.x[3];fb.appendChild(h("div",{class:"ans",text:full}));
+      fb.appendChild(h("div",{class:"row",style:"margin-top:12px"},h("button",{class:"btn sm ghost",text:"🔊 문장 듣기",onclick:function(){speak(full)}}),nextBtn()));
+      if(store.auto)speak(full)}});box.appendChild(bt)});
+    card.appendChild(box)
+  }else{
+    card.appendChild(h("div",{class:"q",text:it.type==="s"?"🔊 문장을 잘 듣고 써 보세요":"🔊 낱말을 잘 듣고 써 보세요"}));
+    card.appendChild(h("div",{class:"row"},h("button",{class:"btn",text:"🔊 다시 듣기",onclick:function(){readItem(it)}}),h("button",{class:"btn ghost",text:"🐢 천천히",onclick:function(){speak(it.t,"ko-KR",0.55)}}),
+      h("button",{class:"btn ghost",text:"💡 힌트",onclick:function(){hint.textContent="글자 수: "+norm(it.t).length+"개 · 첫 글자: "+norm(it.t)[0]}})));
+    var hint=h("div",{class:"hint",style:"margin-top:8px"});card.appendChild(hint);
+    var inp=h("input",{type:"text",class:"txt",autocomplete:"off",autocorrect:"off",autocapitalize:"off",spellcheck:"false",lang:"ko",placeholder:"여기에 써요"});
+    var go=h("button",{class:"btn wide",text:"확인"});
+    function check(){if(done)return;var v=inp.value.trim();if(!v){toast("글자를 써 주세요");return}done=true;var ok=norm(v)===norm(it.t);record(it,ok);inp.disabled=true;go.hidden=true;
+      fb.appendChild(h("div",{class:"fb "+(ok?"good":"bad"),text:ok?"맞았어요! ⭐ +1":"아쉬워요. 다시 볼까요?"}));
+      if(!ok){fb.appendChild(h("div",{class:"hint",text:"내가 쓴 것"}));fb.appendChild(h("div",{class:"ans",text:v}));fb.appendChild(h("div",{class:"hint",text:"정답 (빨간 글자를 확인해요)"}));fb.appendChild(diff(it.t,v))}
+      else if(it.type==="s"&&v.replace(/\s+$/,"")!==it.t&&v.replace(/[.!?]$/,"")!==it.t.replace(/[.!?]$/,"")){fb.appendChild(h("div",{class:"hint",text:"띄어쓰기와 문장부호까지 맞추면 더 좋아요"}));fb.appendChild(h("div",{class:"ans",text:it.t}))}
+      fb.appendChild(h("div",{class:"row",style:"margin-top:12px"},h("button",{class:"btn sm ghost",text:"🔊 다시 듣기",onclick:function(){speak(it.t)}}),nextBtn()));
+      if(store.auto&&!ok)speak("정답은 "+it.t)}
+    go.onclick=check;inp.onkeydown=function(e){if(e.key==="Enter")check()};
+    card.appendChild(inp);card.appendChild(go)}
+  card.appendChild(fb);m.appendChild(card);
+  if(store.auto)setTimeout(function(){readItem(it)},250);
+  var f=card.querySelector("input");if(f&&!/Mobi|Android/i.test(navigator.userAgent))f.focus()}
+function result(){stopSpeak();var m=$("main"),n=round.items.length,s=round.ok,t=round.type;m.textContent="";
+  m.appendChild(h("div",{class:"card"},h("div",{class:"big",text:s+" / "+n}),h("div",{class:"big",text:s===n?"🎉 만점이에요!":s>=n*0.7?"👏 아주 잘했어요":"💪 한 번 더 해 볼까요?"}),
+    h("div",{class:"hint",style:"text-align:center",text:"맞힌 개수만큼 ⭐을 받았어요. 틀린 것은 ‘틀린 것 다시 하기’에 모여 있어요."}),
+    h("div",{class:"row",style:"margin-top:14px"},h("button",{class:"btn",text:"한 번 더",onclick:function(){start(t)}}),h("button",{class:"btn ghost",text:"메뉴",onclick:menu}))))}
+hdr();menu();
+
+</script>
+</body>
+</html>

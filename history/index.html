@@ -52,6 +52,8 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
 @keyframes sp{to{transform:rotate(360deg)}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:24px;font-weight:700;z-index:20;max-width:90vw;text-align:center}
 [hidden]{display:none!important}
+.imgbox{margin-top:10px;text-align:center}.imgbox img{max-width:100%;max-height:240px;border-radius:14px;object-fit:cover}.cap{font-size:12px;color:var(--mute);margin-top:2px}
+
 </style>
 
 <a class="homebtn" href="../" aria-label="처음으로" title="처음으로">🏠</a>
@@ -122,6 +124,12 @@ var BANK=[
 ["유적·유물","근현대","독도는 어느 바다에 있는 우리 땅일까요?","동해",["서해","남해","태평양"],"독도는 동해에 있는 우리나라의 아름다운 섬이에요."],
 ["유적·유물","선사","주먹도끼 같은 뗀석기를 쓰던 시대는?","구석기 시대",["신석기 시대","청동기 시대","철기 시대"],"구석기 시대 사람들은 돌을 깨서 만든 뗀석기를 썼어요."],
 ["유적·유물","고려","경남 합천 해인사에 보관되어 있는 것은?","팔만대장경판",["직지심체요절","훈민정음 해례본","독립문"],"해인사 장경판전과 팔만대장경판은 유네스코 세계유산이에요."]];
+
+var IMGS=["세종대왕","이순신","광개토왕","단군","왕건","이성계","을지문덕","강감찬","서희 고려 외교관","김유신","유관순","안중근","김구","장영실","정약용","김정호 대동여지도","허준","장보고","대조영","선덕여왕","최무선","이순신","세종대왕","전봉준","임진왜란","3·1 운동","광복절","한글날","개천절","팔만대장경","한국 전쟁","1988년 하계 올림픽","2002년 FIFA 월드컵","국채보상운동","한산도 대첩","4·19 혁명","5·18 민주화운동","불국사","첨성대","수원 화성","경복궁","무령왕릉","고인돌","직지","종묘","고려청자","숭례문","독도","주먹도끼","합천 해인사 장경판전"];BANK.forEach(function(a,i){a[6]=IMGS[i]});
+var IMGC={};try{IMGC=JSON.parse(localStorage.getItem("lucy-img-v1")||"{}")}catch(e){}
+function wikiQ(q,cb){fetch("https://ko.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=600&"+q).then(function(r){return r.json()}).then(function(d){var p=d.query&&d.query.pages,src=null;if(p)for(var k in p)if(p[k].thumbnail&&!src)src=p[k].thumbnail.source;cb(src)}).catch(function(){cb(undefined)})}
+function wikiImg(t,cb){if(!t){cb(null);return}if(IMGC[t]){cb(IMGC[t]);return}wikiQ("titles="+encodeURIComponent(t),function(s){if(s){IMGC[t]=s;try{localStorage.setItem("lucy-img-v1",JSON.stringify(IMGC))}catch(e){}cb(s);return}if(s===undefined){cb(null);return}wikiQ("generator=search&gsrlimit=1&gsrsearch="+encodeURIComponent(t),function(s2){if(s2){IMGC[t]=s2;try{localStorage.setItem("lucy-img-v1",JSON.stringify(IMGC))}catch(e){}}cb(s2||null)})})}
+function imgBox(t){var box=document.createElement("div");box.className="imgbox";box.style.display="none";wikiImg(t,function(src){if(!src)return;var im=new Image();im.alt=t;im.onload=function(){box.textContent="";box.appendChild(im);var c=document.createElement("div");c.className="cap";c.textContent="📷 "+t+" · 위키백과";box.appendChild(c);box.style.display="block"};im.src=src});return box}
 var ORDER=[{n:"고조선",r:1,d:"단군왕검이 세웠다고 전해져요."},{n:"삼국 시대 (고구려·백제·신라)",r:2,d:"세 나라가 힘을 겨루던 때예요."},{n:"통일신라와 발해",r:3,d:"신라는 삼국을 통일하고 북쪽에는 발해가 있었어요."},{n:"고려",r:4,d:"왕건이 세운 나라예요."},{n:"조선",r:5,d:"이성계가 세우고 한글을 만들었어요."},{n:"대한민국",r:6,d:"광복 후 1948년에 정부가 세워졌어요."}];
 var BADGES=[[120,"👑 역사왕"],[60,"🏯 역사 박사"],[20,"🧭 역사 탐험가"],[0,"🌱 역사 새싹"]];
 
@@ -133,7 +141,7 @@ function h(tag,props){var e=document.createElement(tag);props=props||{};for(var 
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 var toastT;function toast(t){var e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){e.hidden=true},3200)}
 function hdr(){var b=BADGES.filter(function(x){return store.right>=x[0]})[0][1];$("sBadge").textContent=b;$("sStar").textContent="⭐ "+store.stars;$("sAcc").textContent="🎯 "+(store.total?Math.round(store.right/store.total*100)+"%":"-")}
-function mk(a){return{cat:a[0],era:a[1],q:a[2],ans:a[3],wr:a[4],exp:a[5]}}
+function mk(a){return{cat:a[0],era:a[1],q:a[2],ans:a[3],wr:a[4],exp:a[5],img:a[6]}}
 function say(t){try{if(tts){tts.stop();tts.speak(t,{language:"ko",rate:0.95}).catch(function(){fb(t)})}else fb(t)}catch(e){}}
 function fb(t){try{if(window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";u.rate=0.95;speechSynthesis.speak(u)}}catch(e){}}
 function stop(){try{if(tts)tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
@@ -165,11 +173,14 @@ function render(){
   var og=h("div",{class:"opts"});
   p.opts.forEach(function(o){var b=h("button",{class:"opt",text:o});b.addEventListener("click",function(){if(done)return;done=true;ans(b,o)});og.appendChild(b)});
   card.appendChild(og);card.appendChild(fbk);card.appendChild(ex);box.appendChild(card);
+  var readTxt=q.q+" "+p.opts.map(function(o,i){return (i+1)+"번. "+o+"."}).join(" ");
+  card.insertBefore(h("button",{class:"btn ghost sm",text:"🔁 문제 다시 듣기",onclick:function(){say(readTxt)}}),og);
+  if(store.auto)setTimeout(function(){if(!done)say(readTxt)},250);
   function ans(b,o){
     var ok=o===q.ans;og.querySelectorAll(".opt").forEach(function(x){if(x.textContent===q.ans)x.classList.add("good")});if(!ok)b.classList.add("bad");
     store.total++;if(ok){store.right++;store.stars++;round.score++;delete store.wrong[q.q];fbk.className="fb good";fbk.textContent="정답! 🎉 (⭐+1)"}else{if(!q.ai)store.wrong[q.q]=1;fbk.className="fb bad";fbk.textContent="아쉬워요. 정답은 “"+q.ans+"”예요."}
     save();hdr();
-    ex.appendChild(h("div",{class:"exp",text:"📖 "+q.exp}));
+    ex.appendChild(h("div",{class:"exp",text:"📖 "+q.exp}));if(q.img)ex.appendChild(imgBox(q.img));
     ex.appendChild(h("div",{class:"row",style:"margin-top:12px"},h("button",{class:"btn ghost sm",text:"🔊 해설 듣기",onclick:function(){say((ok?"정답이에요! ":"정답은 "+q.ans+"이에요. ")+q.exp)}}),h("button",{class:"btn ghost sm",text:"■",onclick:stop}),
       h("button",{class:"btn",style:"margin-left:auto",text:round.i+1>=round.ps.length?"결과 보기":"다음 문제 →",onclick:function(){round.i++;render()}})));
     if(store.auto)say((ok?"정답이에요! ":"정답은 "+q.ans+"이에요. ")+q.exp);

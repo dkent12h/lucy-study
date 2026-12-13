@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucy 수학 연산 놀이</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2563eb">
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/lucy-study/sw.js",{scope:"/lucy-study/"}).catch(function(){})</script>
+<style>
+:root{--bg:#fffaf0;--card:#fff;--ink:#2d2a26;--mute:#7b746b;--line:#eadfce;--pri:#2563eb;--pri-ink:#fff;--acc:#0e9f8f;--ok:#2fa37a;--bad:#e5484d;--soft:#f6efe2}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1a16;--card:#2a2621;--ink:#f6efe4;--mute:#b3a898;--line:#443d33;--soft:#38322a;--pri-ink:#1a1209}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.homebtn{position:fixed;left:10px;top:10px;z-index:30;width:46px;height:46px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;text-decoration:none}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 80px}
+header{text-align:center;padding:6px 0 10px}
+header h1{margin:0;font-size:24px}header h1 span{color:var(--pri)}
+header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.stats{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.stats span{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:2px 12px;font-weight:700;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.btn{font:inherit;font-weight:800;border:0;border-radius:14px;padding:0 20px;min-height:52px;cursor:pointer;background:var(--pri);color:var(--pri-ink);white-space:nowrap}
+.btn.ghost{background:var(--soft);color:var(--ink)}.btn.sm{min-height:40px;padding:0 14px;font-size:15px;border-radius:12px}.btn.wide{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mbtn{display:block;width:100%;text-align:left;font:inherit;border:3px solid var(--line);background:var(--bg);color:var(--ink);border-radius:18px;padding:12px 16px;margin-top:10px;cursor:pointer}
+.mbtn b{display:block;font-size:20px}.mbtn span{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{font:inherit;font-weight:700;font-size:15px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:5px 14px;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.prog{color:var(--mute);font-size:13px;font-weight:700}
+.tag{display:inline-block;background:var(--soft);color:var(--pri);font-weight:800;font-size:13px;padding:2px 10px;border-radius:20px;margin-left:4px}
+.q{font-size:21px;font-weight:800;margin:10px 0 14px}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;font-size:19px;font-weight:700;text-align:left;padding:14px 16px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 20%,var(--bg))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--bg))}
+.fb{font-size:20px;font-weight:800;margin:14px 0 4px}.fb.good{color:var(--ok)}.fb.bad{color:var(--bad)}
+.exp{background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:8px}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--pri)}
+.big{font-size:36px;font-weight:900;text-align:center;margin:6px 0}
+.hint{color:var(--mute);font-size:14px}
+input.txt{font:inherit;font-size:26px;font-weight:800;text-align:center;width:100%;padding:12px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0}
+.ans{font-size:26px;font-weight:900;letter-spacing:1px;margin:4px 0}.ans .x{color:var(--bad);text-decoration:underline}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:24px;font-weight:700;z-index:20;max-width:90vw;text-align:center}
+[hidden]{display:none!important}
+
+</style>
+</head>
+<body>
+<a class="homebtn" href="../" aria-label="처음으로" title="처음으로">🏠</a>
+<div class="wrap">
+<header><h1>➕ <span>Lucy</span> 수학 연산 놀이</h1><p>더하기·빼기·구구단을 빠르고 정확하게</p><div class="stats"><span id="sBadge"></span><span id="sStar"></span><span id="sAcc"></span></div></header>
+<main id="main"></main>
+</div>
+<div id="toast" hidden></div>
+<script>
+
+var $=function(i){return document.getElementById(i)};
+function add(e,c){if(c==null||c===false)return;if(Array.isArray(c))c.forEach(function(x){add(e,x)});else e.appendChild(typeof c==="string"?document.createTextNode(c):c)}
+function h(t,a){var e=document.createElement(t);a=a||{};for(var k in a){if(k==="text")e.textContent=a[k];else if(k.indexOf("on")===0)e[k]=a[k];else e.setAttribute(k,a[k])}for(var i=2;i<arguments.length;i++)add(e,arguments[i]);return e}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function ymd(d){d=d||new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+var tt;function toast(m){var t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},2200)}
+function speak(t,lang,rate){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=lang||"ko-KR";u.rate=rate||0.95;speechSynthesis.speak(u)}catch(e){}}
+function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}}
+function mkStore(KEY,def){var s;try{s=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){s={}}if(!s||typeof s!=="object")s={};for(var k in def)if(s[k]==null)s[k]=JSON.parse(JSON.stringify(def[k]));return s}
+function persist(KEY,s){try{var t=ymd();if(s.days.indexOf(t)<0)s.days.push(t);if(s.days.length>400)s.days=s.days.slice(-400);localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function badgeOf(B,n){for(var i=0;i<B.length;i++)if(n>=B[i][0])return B[i][1];return B[B.length-1][1]}
+
+function speakSeq(a,lang,rate){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();setTimeout(function(){a.forEach(function(t){var u=new SpeechSynthesisUtterance(t);u.lang=lang||"ko-KR";u.rate=rate||0.95;speechSynthesis.speak(u)})},80)}catch(e){}}
+var IMGC={};try{IMGC=JSON.parse(localStorage.getItem("lucy-img-v1")||"{}")}catch(e){}
+function imgSave(){try{localStorage.setItem("lucy-img-v1",JSON.stringify(IMGC))}catch(e){}}
+function wikiQ(q,cb){fetch("https://ko.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=600&"+q).then(function(r){return r.json()}).then(function(d){var p=d.query&&d.query.pages,src=null;if(p)for(var k in p)if(p[k].thumbnail&&!src)src=p[k].thumbnail.source;cb(src)}).catch(function(){cb(undefined)})}
+function wikiImg(title,cb){if(!title){cb(null);return}if(IMGC[title]){cb(IMGC[title]);return}
+  wikiQ("titles="+encodeURIComponent(title),function(src){if(src){IMGC[title]=src;imgSave();cb(src);return}if(src===undefined){cb(null);return}
+    wikiQ("generator=search&gsrlimit=1&gsrsearch="+encodeURIComponent(title),function(s2){if(s2){IMGC[title]=s2;imgSave()}cb(s2||null)})})}
+function imgBox(title){var box=h("div",{class:"imgbox",hidden:"hidden"});wikiImg(title,function(src){if(!src)return;var im=new Image();im.alt=title;im.onload=function(){box.textContent="";box.appendChild(im);box.appendChild(h("div",{class:"cap",text:"📷 "+title+" · 위키백과"}));box.hidden=false};im.onerror=function(){};im.src=src});return box}
+
+var KEY="lucy-calc-v1",store=mkStore(KEY,{stars:0,right:0,total:0,wrong:{},days:[],auto:true,kinds:{},best:{}}),st=null,lv=1,tmr=null;
+var BADGES=[[300,"🏆 계산 박사"],[120,"🚀 계산 달인"],[40,"⚡ 빠른 손"],[0,"🌱 새싹"]];
+var LV={1:"10까지 더하기·빼기",2:"20까지 (받아올림 없음)",3:"20까지 (받아올림·받아내림)",4:"두 자리 수",5:"구구단 도전"};
+var KN={add:"덧셈",sub:"뺄셈",fill:"빈칸",cmp:"비교",mul:"곱셈",div:"나눗셈"};
+function hdr(){$("sBadge").textContent=badgeOf(BADGES,store.right);$("sStar").textContent="⭐ "+store.stars;$("sAcc").textContent="🎯 "+(store.total?Math.round(store.right/store.total*100)+"%":"-")}
+function save(){persist(KEY,store);hdr()}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function genAdd(l){var a,b;
+  if(l===1){a=rnd(1,9);b=rnd(1,10-a);return mkAdd(a,b,"1")}
+  if(l===2){a=rnd(11,18);b=rnd(1,9-(a-10));return mkAdd(a,b,"2")}
+  if(l===3){a=rnd(2,9);b=rnd(11-a,9);return mkAdd(a,b,"3")}
+  a=rnd(10,89);b=rnd(1,99-a);return mkAdd(a,b,"4")}
+function mkAdd(a,b,l){var c=a+b,e;
+  if(l==="3")e=a+"에서 10까지 가려면 "+(10-a)+"이 더 필요해요. "+b+"을 "+(10-a)+"과 "+(b-(10-a))+"로 나누면, 10 + "+(b-(10-a))+" = "+c+"이에요.";
+  else if(l==="4"&&b>=10)e=a+"는 "+(a-a%10)+"과 "+(a%10)+", "+b+"는 "+(b-b%10)+"과 "+(b%10)+"이에요. "+(a-a%10)+"+"+(b-b%10)+" = "+(a-a%10+b-b%10)+", "+(a%10)+"+"+(b%10)+" = "+(a%10+b%10)+"이니까 합치면 "+c+"이에요.";
+  else e=a+"에 "+b+"을 더하면 "+c+"이에요.";
+  return {kind:"add",a:a,b:b,c:c,e:e}}
+function genSub(l){var a,b;
+  if(l===1){a=rnd(2,10);b=rnd(1,a-1);return mkSub(a,b,"1")}
+  if(l===2){a=rnd(11,19);b=rnd(1,a%10||1);if(Math.random()<.2)b=10;return mkSub(a,b,"2")}
+  if(l===3){a=rnd(11,18);b=rnd(a-10+1,9);return mkSub(a,b,"3")}
+  a=rnd(20,99);b=rnd(1,a-1);if(Math.random()<.5)b=rnd(10,a-1);return mkSub(a,b,"4")}
+function mkSub(a,b,l){var c=a-b,e;
+  if(l==="3")e=a+"을 10과 "+(a-10)+"으로 나눠요. 10 - "+b+" = "+(10-b)+", "+(10-b)+" + "+(a-10)+" = "+c+"이에요.";
+  else if(l==="4"&&b>=10)e=a+"에서 "+(b-b%10)+"을 먼저 빼면 "+(a-(b-b%10))+", 거기서 "+(b%10)+"을 더 빼면 "+c+"이에요.";
+  else e=a+"에서 "+b+"을 빼면 "+c+"이에요.";
+  return {kind:"sub",a:a,b:b,c:c,e:e}}
+function fix(p,type){return p}
+function problem(l,mode){var r=Math.random(),p;
+  if(mode==="ten"){var x=rnd(1,9);return {kind:"fill",q:x+" + □ = 10",ans:10-x,e:x+"에 얼마를 더하면 10이 될까요? 10 - "+x+" = "+(10-x)+"이에요."}}
+  if(l===5){var a=rnd(2,9),b=rnd(2,9);if(Math.random()<.3){return {kind:"div",q:(a*b)+" ÷ "+a+" = ?",ans:b,e:a+" × □ = "+(a*b)+"에서 □를 찾아요. "+a+" × "+b+" = "+(a*b)+"이니까 답은 "+b+"이에요."}}
+    return {kind:"mul",q:a+" × "+b+" = ?",ans:a*b,e:a+"을 "+b+"번 더해요. "+a+" × "+b+" = "+(a*b)+"이에요."}}
+  var useAdd=Math.random()<.5,g=useAdd?genAdd(l):genSub(l),sym=useAdd?"+":"-";
+  if(r<.7)return {kind:g.kind,q:g.a+" "+sym+" "+g.b+" = ?",ans:g.c,e:g.e};
+  if(r<.85){var hideA=Math.random()<.5;
+    if(useAdd)return hideA?{kind:"fill",q:"□ + "+g.b+" = "+g.c,ans:g.a,e:g.c+"에서 "+g.b+"을 빼면 "+g.a+"이에요. 덧셈의 거꾸로가 뺄셈이에요."}:{kind:"fill",q:g.a+" + □ = "+g.c,ans:g.b,e:g.c+"에서 "+g.a+"를 빼면 "+g.b+"이에요."};
+    return hideA?{kind:"fill",q:"□ - "+g.b+" = "+g.c,ans:g.a,e:g.c+"에 "+g.b+"을 더하면 "+g.a+"이에요."}:{kind:"fill",q:g.a+" - □ = "+g.c,ans:g.b,e:g.a+"에서 "+g.c+"를 빼면 "+g.b+"이에요."}}
+  var h2=useAdd?g.c:g.c,other=g.c+pick([-2,-1,0,0,1,2]);if(other<0)other=0;
+  var sign=h2>other?">":h2<other?"<":"=";
+  return {kind:"cmp",q:g.a+" "+sym+" "+g.b+"  ○  "+other,ans:sign,e:g.a+" "+sym+" "+g.b+" = "+g.c+"이에요. "+g.c+"와 "+other+"를 비교하면 "+(sign==="="?"같아요.":g.c+(sign===">"?"가 더 커요.":"가 더 작아요."))}}
+function say(p){return p.q.replace(/\+/g," 더하기 ").replace(/-/g," 빼기 ").replace(/×/g," 곱하기 ").replace(/÷/g," 나누기 ").replace(/=/g," 는 ").replace(/□/g," 얼마 ").replace(/\?/g," 얼마일까요").replace(/○/g," 와 비교해서 큰 것은?")}
+function menu(){stopSpeak();clearInterval(tmr);st=null;var m=$("main");m.textContent="";
+  var chips=h("div",{class:"chips"});[1,2,3,4,5].forEach(function(n){chips.appendChild(h("button",{class:"chip"+(lv===n?" on":""),text:n+"단계",onclick:function(){lv=n;menu()}}))});
+  m.appendChild(h("div",{class:"card"},h("b",{text:"단계를 골라요"}),chips,h("div",{class:"hint",text:lv+"단계 · "+LV[lv]+(store.best[lv]?"  ·  60초 최고 기록 "+store.best[lv]+"개":"")}),
+    h("button",{class:"btn wide",style:"margin-top:10px",text:"✏️ 10문제 연습",onclick:function(){start("practice")}}),
+    h("button",{class:"btn wide ghost",style:"margin-top:8px",text:"⏱ 60초 챌린지",onclick:function(){start("timed")}}),
+    h("button",{class:"btn wide ghost",style:"margin-top:8px",text:"🔟 10 만들기",onclick:function(){start("ten")}})));
+  var keys=Object.keys(KN).filter(function(k){return store.kinds[k]});
+  if(keys.length){var c=h("div",{class:"card"},h("b",{text:"유형별 정답률"}));keys.forEach(function(k){var r=store.kinds[k],p=Math.round(r[0]/r[1]*100);c.appendChild(h("div",{class:"row",style:"margin-top:6px"},h("span",{text:KN[k],style:"width:60px;font-weight:700"}),h("div",{class:"bar",style:"flex:1"},h("i",{style:"width:"+p+"%"})),h("span",{text:p+"% ("+r[1]+"문제)",class:"hint"})))});m.appendChild(c)}
+  m.appendChild(h("div",{class:"card"},h("div",{class:"row"},h("button",{class:"btn sm ghost",text:store.auto?"🔊 문제·풀이 자동 읽기: 켜짐":"🔇 문제·풀이 자동 읽기: 꺼짐",onclick:function(){store.auto=!store.auto;save();menu()}}))))}
+function start(mode){var items=[];if(mode!=="timed"){var seen={},tries=0;while(items.length<10){var p=problem(lv,mode);tries++;if(seen[p.q]&&tries<60)continue;seen[p.q]=1;items.push(p)}}
+  st={mode:mode,items:items,i:0,ok:0,val:"",left:60,done:0};
+  if(mode==="timed"){tmr=setInterval(function(){st.left--;var t=$("tm");if(t)t.textContent="⏱ "+st.left+"초";if(st.left<=0){clearInterval(tmr);resultTimed()}},1000)}
+  show()}
+function cur(){return st.mode==="timed"?(st.cur||(st.cur=problem(lv,"practice"))):st.items[st.i]}
+function rec(p,ok){store.total++;var k=store.kinds[p.kind]||(store.kinds[p.kind]=[0,0]);k[1]++;if(ok){store.right++;k[0]++;if(st.mode!=="timed")store.stars++}save()}
+function pad(onkey){var g=h("div",{style:"display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px"});
+  ["7","8","9","4","5","6","1","2","3","⌫","0","✔"].forEach(function(k){g.appendChild(h("button",{class:"btn "+(k==="✔"?"":"ghost"),style:"min-height:60px;font-size:26px",text:k,onclick:function(){onkey(k)}}))});return g}
+function show(){stopSpeak();var p=cur(),m=$("main"),done=false;m.textContent="";st.val="";
+  var card=h("div",{class:"card"});
+  if(st.mode==="timed")card.appendChild(h("div",{class:"row",style:"justify-content:space-between"},h("b",{id:"tm",text:"⏱ "+st.left+"초"}),h("b",{text:"맞힌 개수 "+st.ok})));
+  else{card.appendChild(h("div",{class:"prog",text:(st.i+1)+" / "+st.items.length}));card.appendChild(h("div",{class:"bar"},h("i",{style:"width:"+(st.i/st.items.length*100)+"%"})))}
+  card.appendChild(h("div",{class:"big",style:"font-size:44px;margin:14px 0",text:p.q}));
+  var disp=h("div",{class:"big",style:"border:3px solid var(--line);border-radius:16px;min-height:64px;background:var(--bg)",text:"?"});
+  var fb=h("div"),box=h("div");
+  function update(){disp.textContent=st.val===""?"?":st.val}
+  function finish(v){if(done)return;done=true;var ok=String(v)===String(p.ans);rec(p,ok);
+    if(st.mode==="timed"){if(ok)st.ok++;st.done++;st.cur=null;if(st.left>0)show();return}
+    if(ok){st.ok++;disp.style.borderColor="var(--ok)";fb.appendChild(h("div",{class:"fb good",text:"맞았어요! ⭐ +1"}))}
+    else{disp.style.borderColor="var(--bad)";fb.appendChild(h("div",{class:"fb bad",text:"아쉬워요. 정답은 "+p.ans+"이에요."}))}
+    fb.appendChild(h("div",{class:"exp",text:"💡 "+p.e}));
+    fb.appendChild(h("div",{class:"row",style:"margin-top:12px"},h("button",{class:"btn sm ghost",text:"🔊 풀이 듣기",onclick:function(){speak(p.e)}}),
+      h("button",{class:"btn",text:st.i+1<st.items.length?"다음 →":"결과 보기",onclick:function(){st.i++;if(st.i<st.items.length)show();else result()}})));
+    box.hidden=true;if(store.auto)speak((ok?"맞았어요. ":"정답은 "+p.ans+". ")+p.e)}
+  if(p.kind==="cmp"){disp.hidden=true;var g=h("div",{class:"row",style:"justify-content:center"});[">","=","<"].forEach(function(s){g.appendChild(h("button",{class:"btn",style:"min-height:70px;min-width:90px;font-size:34px",text:s,onclick:function(){finish(s)}}))});box.appendChild(g)}
+  else box.appendChild(pad(function(k){if(done)return;if(k==="⌫")st.val=st.val.slice(0,-1);else if(k==="✔"){if(st.val!=="")finish(st.val);return}else if(st.val.length<3)st.val+=k;update()}));
+  card.appendChild(h("button",{class:"btn sm ghost",text:"🔁 문제 듣기",onclick:function(){speak(say(p))}}));
+  card.appendChild(disp);card.appendChild(box);card.appendChild(fb);m.appendChild(card);
+  if(store.auto&&st.mode!=="timed")setTimeout(function(){speak(say(p))},250)}
+document.addEventListener("keydown",function(e){if(!st||!$("main").querySelector(".big"))return;var b=[].slice.call(document.querySelectorAll("#main .btn")).filter(function(x){return x.textContent===e.key||(e.key==="Backspace"&&x.textContent==="⌫")||(e.key==="Enter"&&x.textContent==="✔")})[0];if(b&&/^[0-9]$|Backspace|Enter/.test(e.key))b.click()});
+function result(){stopSpeak();var m=$("main"),n=st.items.length;m.textContent="";
+  m.appendChild(h("div",{class:"card"},h("div",{class:"big",text:st.ok+" / "+n}),h("div",{class:"big",text:st.ok===n?"🎉 만점이에요!":st.ok>=n*0.7?"👏 아주 잘했어요":"💪 다시 하면 더 잘할 수 있어요"}),
+    h("div",{class:"row",style:"margin-top:14px"},h("button",{class:"btn",text:"한 번 더",onclick:function(){start(st.mode)}}),h("button",{class:"btn ghost",text:"메뉴",onclick:menu}))))}
+function resultTimed(){stopSpeak();var m=$("main"),s=st.ok,nb=!store.best[lv]||s>store.best[lv];if(nb)store.best[lv]=s;var bonus=Math.floor(s/3);store.stars+=bonus;save();m.textContent="";
+  m.appendChild(h("div",{class:"card"},h("div",{class:"big",text:"⏱ "+s+"개 정답!"}),h("div",{class:"big",text:nb&&s>0?"🏅 새 기록이에요!":"최고 기록 "+store.best[lv]+"개"}),
+    h("div",{class:"hint",style:"text-align:center",text:"풀어 본 문제 "+st.done+"개 · ⭐ +"+bonus}),
+    h("div",{class:"row",style:"margin-top:14px"},h("button",{class:"btn",text:"한 번 더",onclick:function(){start("timed")}}),h("button",{class:"btn ghost",text:"메뉴",onclick:menu}))))}
+hdr();menu();
+
+</script>
+</body>
+</html>
