@@ -114,7 +114,7 @@ mark{background:color-mix(in srgb,var(--pri) 28%,transparent);color:inherit;bord
   <section id="v-find">
     <div class="card">
       <div class="row">
-        <input type="text" id="q" placeholder="단어를 입력하거나 🎤로 스펠링을 말하세요" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="영어 단어">
+        <input type="text" id="q" placeholder="영어 단어, 또는 한글(예: 사과)을 입력해요 · 🎤 스펠링도 OK" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="영어 단어">
         <button class="mic" id="mic" title="스펠링 말하기">🎤</button>
         <button class="btn" id="go">찾기</button>
       </div>
@@ -258,7 +258,36 @@ function mkDict(){var SR=window.SpeechRecognition||window.webkitSpeechRecognitio
       rec.onend=function(){scb&&scb({state:"idle",reason:"stopped"})};
       try{rec.start()}catch(x){rej(x)}})},
     stop:function(){try{rec&&rec.stop()}catch(e){}return Promise.resolve()}}}
+
+/* ---------- 한글로 검색 → 영어 단어 ---------- */
+var ALT=null;
+function koCands(q){
+  var out=[];Object.keys(store.words).forEach(function(k){var m=store.words[k].data&&store.words[k].data.ko_meaning||"";if(m&&(m===q||m.indexOf(q)>=0))out.push(k)});
+  if(typeof sample!=="undefined"&&sample){
+    var p="A Korean elementary-school student typed the Korean word or phrase \""+q+"\". Give the most common English word(s) for it, simple ones first. Return ONLY one JSON object: {\"words\":[up to 5 lowercase English words or short phrases, most common first]}.";
+    return ask(p).then(function(d){return uniq(out.concat((d.words||[]).map(function(x){return String(x).toLowerCase().trim()})))});
+  }
+  return fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=ko&tl=en&dt=t&dt=bd&q="+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(g){
+    var c=[];if(g[0]&&g[0][0]&&g[0][0][0])c.push(String(g[0][0][0]).toLowerCase());
+    (g[1]||[]).forEach(function(b){(b[1]||[]).slice(0,3).forEach(function(x){c.push(String(x).toLowerCase())})});
+    return uniq(out.concat(c))
+  }).catch(function(){return fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(q)+"&langpair=ko|en").then(function(r){return r.json()}).then(function(t){var x=t&&t.responseData&&t.responseData.translatedText;return uniq(out.concat(x?[String(x).toLowerCase()]:[]))}).catch(function(){return out})})
+}
+function koLookup(q){
+  q=q.trim();setStatus("“"+q+"”을(를) 영어로 찾는 중…",false,true);$("result").textContent="";
+  Promise.resolve(koCands(q)).then(function(c){
+    c=c.map(function(x){return x.replace(/[.!?]+$/,"").trim()}).filter(function(x){return /^[a-z][a-z '-]*$/.test(x)&&x.split(" ").length<=3});c=uniq(c).slice(0,6);
+    if(!c.length){setStatus("“"+q+"”에 맞는 영어 단어를 못 찾았어요. 다른 말로 써 보세요.",true);return}
+    ALT={ko:q,list:c};lookup(c[0]);
+  }).catch(function(e){setStatus("한글 검색에 실패했어요. 인터넷 연결을 확인해 주세요.",true)});
+}
+var _rr=renderResult;
+renderResult=function(d){_rr(d);
+  if(ALT&&ALT.list.length>1){var box=$("result"),row=h("div",{class:"card"},h("h3",{text:"“"+ALT.ko+"”의 다른 영어 단어"}),chipList(ALT.list,true));box.insertBefore(row,box.firstChild)}
+  if(ALT&&ALT.list.indexOf(d.word)<0)ALT=null;
+};
 function lookup(raw){
+  if(/[가-힣ㄱ-ㅎ]/.test(raw||"")){ALT=null;return koLookup(raw)}
   var w=parseSpelled(raw);
   if(!w||!/^[a-z][a-z '-]*$/.test(w)){setStatus("영어 단어를 입력해 주세요.",true);return}
   $("q").value=w;var ent=store.words[w];
@@ -310,8 +339,8 @@ function renderResult(d){
   if(any)card.appendChild(fam);
   box.appendChild(card);
 }
-$("go").addEventListener("click",function(){lookup($("q").value)});
-$("q").addEventListener("keydown",function(e){if(e.key==="Enter")lookup($("q").value)});
+$("go").addEventListener("click",function(){ALT=null;lookup($("q").value)});
+$("q").addEventListener("keydown",function(e){if(e.key==="Enter"){ALT=null;lookup($("q").value)}});
 $("q").parentNode.insertBefore(micBtn($("q"),lookup,function(m){setStatus(m,true)}),$("go"));
 $("mic").remove();
 $("koFold").checked=store.koFold;
